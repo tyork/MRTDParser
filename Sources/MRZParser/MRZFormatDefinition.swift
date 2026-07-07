@@ -1,4 +1,4 @@
-public struct MRZFormatDefinition<T: Identifiable & Sendable>: CustomStringConvertible {
+public struct MRZFormatDefinition<T: Identifiable & Sendable>: Sendable, CustomStringConvertible {
 
     public struct MRZExtraction {
         public let text: String
