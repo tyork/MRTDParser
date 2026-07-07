@@ -1,9 +1,4 @@
-enum MRZExtractionError: Error {
-    case lineCountDiffers
-    case lineLengthDiffers
-}
-
-struct MRZFormatDefinition<T: Identifiable>: CustomStringConvertible {
+struct MRZFormatDefinition<T: Identifiable & Sendable>: CustomStringConvertible {
 
     struct MRZExtraction {
         let text: String
@@ -61,7 +56,7 @@ struct MRZFormatDefinition<T: Identifiable>: CustomStringConvertible {
             for element in line {
                 let length = element.range.count
                 if length < 2 {
-                    text += "."
+                    text += "-"
                 } else {
                     text += "[" + String(repeating: ".", count: length - 2) + "]"
                 }
