@@ -1,8 +1,8 @@
-enum MRZExtractionError: Error, CustomStringConvertible {
+public enum MRZExtractionError: Error, CustomStringConvertible {
     case lineCountDiffers
     case lineLengthDiffers
 
-    var description: String {
+    public var description: String {
         return switch self {
         case .lineCountDiffers:
             "The MRZ has a different number of lines than expected by the format"

@@ -1,13 +1,23 @@
-struct MRZFormatDefinition<T: Identifiable & Sendable>: CustomStringConvertible {
+public struct MRZFormatDefinition<T: Identifiable & Sendable>: CustomStringConvertible {
 
-    struct MRZExtraction {
-        let text: String
-        let label: T?
+    public struct MRZExtraction {
+        public let text: String
+        public let label: T?
+
+        public init(text: String, label: T?) {
+            self.text = text
+            self.label = label
+        }
     }
 
-    struct MRZElement {
-        let length: Int
-        let label: T?
+    public struct MRZElement {
+        public let length: Int
+        public let label: T?
+
+        public init(length: Int, label: T?) {
+            self.length = length
+            self.label = label
+        }
     }
 
     private struct MRZAbsoluteElement {
@@ -17,7 +27,7 @@ struct MRZFormatDefinition<T: Identifiable & Sendable>: CustomStringConvertible 
 
     private let elementsByLine: [[MRZAbsoluteElement]]
 
-    init(elementsByLine relativeElements: [[MRZElement]]) {
+    public init(elementsByLine relativeElements: [[MRZElement]]) {
         elementsByLine = relativeElements.map { line in
             var absoluteElements: [MRZAbsoluteElement] = []
             var offset = 0
@@ -34,7 +44,7 @@ struct MRZFormatDefinition<T: Identifiable & Sendable>: CustomStringConvertible 
         }
     }
 
-    func extract(mrzLines: [String]) throws -> [[MRZExtraction]] {
+    public func extract(mrzLines: [String]) throws -> [[MRZExtraction]] {
         guard mrzLines.count == elementsByLine.count else {
             throw MRZExtractionError.lineCountDiffers
         }

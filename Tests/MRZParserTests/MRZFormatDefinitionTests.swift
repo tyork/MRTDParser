@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import MRZParser
+import MRZParser
 
 private enum TestFieldName: Identifiable, Sendable {
     case documentCode
