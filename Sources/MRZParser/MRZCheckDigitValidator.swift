@@ -23,22 +23,25 @@ public struct MRZCheckDigitValidator<T: Equatable & Sendable & Identifiable> {
 
     public func verifyCheckDigits(extractions: [[MRZExtraction<T>]], checkDigitLabel: T) -> Bool {
 
-        let expectedCheckDigits: [Int?] = extractions.flatMap { extractionsOnLine in
-            extractionsOnLine.map { extraction in
+        let expectedCheckDigits: [Int] = extractions.flatMap { extractionsOnLine in
+            extractionsOnLine.compactMap { extraction in
                 guard extraction.label == checkDigitLabel else { return nil }
                 return Int(extraction.text)
             }
         }
 
+        let lineTexts: [String] = extractions.map { extraction in
+            extraction.map(\.text).joined()
+        }
+
         let computedCheckDigits: [Int?] = checkDigitInputRanges.map { inputRange in
-            let characters = zip(inputRange.rangesByLine, extractions).flatMap { ranges, extraction in
-                let baseText = extraction.map(\.text).joined()
+            let checkDigitInputText = inputRange.rangesByLine.enumerated().flatMap { lineIndex, ranges in
+                let baseText = lineTexts[lineIndex]
                 return ranges.map { range in
-                    let stringRange = baseText.index(baseText.startIndex, offsetBy: range.lowerBound - 1)...baseText.index(baseText.startIndex, offsetBy: range.upperBound - 1)
-                    return baseText[stringRange]
+                    return baseText.substringInCharacterPositionRange(range)
                 }.joined()
-            }.map { $0 }
-            return computeICAOCheckDigit(characters: characters)
+            }
+            return computeICAOCheckDigit(characters: checkDigitInputText.map { $0 })
         }
         return expectedCheckDigits == computedCheckDigits
     }
@@ -74,5 +77,13 @@ public struct MRZCheckDigitValidator<T: Equatable & Sendable & Identifiable> {
             // Anything else is not a valid MRZ character.
             nil
         }
+    }
+}
+
+private extension String {
+
+    func substringInCharacterPositionRange(_ range: ClosedRange<Int>) -> Substring {
+        let stringRange = index(startIndex, offsetBy: range.lowerBound - 1)...index(startIndex, offsetBy: range.upperBound - 1)
+        return self[stringRange]
     }
 }
