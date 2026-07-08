@@ -7,4 +7,3 @@ public struct MRZExtraction<T: Sendable & Identifiable> {
         self.label = label
     }
 }
-

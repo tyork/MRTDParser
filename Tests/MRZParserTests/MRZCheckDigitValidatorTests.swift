@@ -31,36 +31,43 @@ struct MRZCheckDigitValidatorTests {
     @Test
     func extraction() async throws {
 
-        let format = MRZFormatDefinition<TestFieldName>(elementsByLine: [
-            [
-                .init(length: 2, label: .documentCode),
-                .init(length: 3, label: .issuingCountry),
-                .init(length: 25, label: .lastName),
-                .init(length: 6, label: nil)
+        let format = MRZFormatDefinition<TestFieldName>(
+            documentCodeFilter: .init(validPrefixes: [:]),
+            elementsByLine: [
+                [
+                    .init(length: 2, label: .documentCode),
+                    .init(length: 3, label: .issuingCountry),
+                    .init(length: 25, label: .lastName),
+                    .init(length: 6, label: nil)
+                ],
+                [
+                    .init(length: 2, label: .issueYear),
+                    .init(length: 2, label: .issueMonth),
+                    .init(length: 3, label: .issuingDept),
+                    .init(length: 5, label: .issueNumber),
+                    .init(length: 1, label: .checkDigit),
+                    .init(length: 14, label: .firstNames),
+                    .init(length: 6, label: .dateOfBirth),
+                    .init(length: 1, label: .checkDigit),
+                    .init(length: 1, label: .gender),
+                    .init(length: 1, label: .checkDigit)
+                ]
             ],
-            [
-                .init(length: 2, label: .issueYear),
-                .init(length: 2, label: .issueMonth),
-                .init(length: 3, label: .issuingDept),
-                .init(length: 5, label: .issueNumber),
-                .init(length: 1, label: .checkDigit),
-                .init(length: 14, label: .firstNames),
-                .init(length: 6, label: .dateOfBirth),
-                .init(length: 1, label: .checkDigit),
-                .init(length: 1, label: .gender),
-                .init(length: 1, label: .checkDigit)
+            checkDigits: [
+                .init(segmentsByLine: [.notUsed, .in([1...12])]),
+                .init(segmentsByLine: [.notUsed, .in([28...33])]),
+                .init(segmentsByLine: [.in([1...36]), .in([1...35])])
             ]
-        ])
+        )
 
         let extractor = MRZContentExtractor(format: format)
         let extractions = try extractor.extract(mrzLines: sampleMRZ)
-        let validator = MRZCheckDigitValidator<TestFieldName>(checkDigitInputs: [
-            .init(segmentsByLine: [.notUsed, .in([1...12])]),
-            .init(segmentsByLine: [.notUsed, .in([28...33])]),
-            .init(segmentsByLine: [.in([1...36]), .in([1...35])])
-        ], calculator: ICAOCheckDigitCalculator())
+        let validator = MRZCheckDigitValidator<TestFieldName>(
+            checkDigitInputs: format.checkDigits,
+            calculator: ICAOCheckDigitCalculator(),
+            checkDigitLabel: .checkDigit
+        )
 
-        #expect(validator.verifyCheckDigits(extractions: extractions, checkDigitLabel: .checkDigit))
+        #expect(validator.verifyCheckDigits(extractions: extractions))
     }
-
 }

@@ -31,26 +31,29 @@ struct MRZFormatDefinitionTests {
     @Test
     func extraction() async throws {
 
-        let format = MRZFormatDefinition<TestFieldName>(elementsByLine: [
-            [
-                .init(length: 2, label: .documentCode),
-                .init(length: 3, label: .issuingCountry),
-                .init(length: 25, label: .lastName),
-                .init(length: 6, label: nil)
-            ],
-            [
-                .init(length: 2, label: .issueYear),
-                .init(length: 2, label: .issueMonth),
-                .init(length: 3, label: .issuingDept),
-                .init(length: 5, label: .issueNumber),
-                .init(length: 1, label: .checkDigit),
-                .init(length: 14, label: .firstNames),
-                .init(length: 6, label: .dateOfBirth),
-                .init(length: 1, label: .checkDigit),
-                .init(length: 1, label: .gender),
-                .init(length: 1, label: .checkDigit)
-            ]
-        ])
+        let format = MRZFormatDefinition<TestFieldName>(
+            documentCodeFilter: .init(validPrefixes: [:]),
+            elementsByLine: [
+                [
+                    .init(length: 2, label: .documentCode),
+                    .init(length: 3, label: .issuingCountry),
+                    .init(length: 25, label: .lastName),
+                    .init(length: 6, label: nil)
+                ],
+                [
+                    .init(length: 2, label: .issueYear),
+                    .init(length: 2, label: .issueMonth),
+                    .init(length: 3, label: .issuingDept),
+                    .init(length: 5, label: .issueNumber),
+                    .init(length: 1, label: .checkDigit),
+                    .init(length: 14, label: .firstNames),
+                    .init(length: 6, label: .dateOfBirth),
+                    .init(length: 1, label: .checkDigit),
+                    .init(length: 1, label: .gender),
+                    .init(length: 1, label: .checkDigit)
+                ]
+            ], checkDigits: [],
+        )
 
         // Joining all the extracted text together should produce the input mrz
         let extractor = MRZContentExtractor(format: format)
@@ -61,11 +64,15 @@ struct MRZFormatDefinitionTests {
 
     @Test func lineCountDiffers() {
 
-        let format = MRZFormatDefinition<TestFieldName>(elementsByLine: [
-            [
-                .init(length: 3, label: .issuingCountry)
-            ]
-        ])
+        let format = MRZFormatDefinition<TestFieldName>(
+            documentCodeFilter: .init(validPrefixes: [:]),
+            elementsByLine: [
+                [
+                    .init(length: 3, label: .issuingCountry)
+                ]
+            ],
+            checkDigits: []
+        )
 
         let extractor = MRZContentExtractor(format: format)
         #expect(throws: MRZExtractionError.lineCountDiffers) {
@@ -77,12 +84,16 @@ struct MRZFormatDefinitionTests {
 
         let mrz = ["ABC"]
 
-        let format = MRZFormatDefinition<TestFieldName>(elementsByLine: [
-            [
-                .init(length: 3, label: .issuingCountry),
-                .init(length: 3, label: .issuingDept)
-            ]
-        ])
+        let format = MRZFormatDefinition<TestFieldName>(
+            documentCodeFilter: .init(validPrefixes: [:]),
+            elementsByLine: [
+                [
+                    .init(length: 3, label: .issuingCountry),
+                    .init(length: 3, label: .issuingDept)
+                ]
+            ],
+            checkDigits: []
+        )
 
         let extractor = MRZContentExtractor(format: format)
         #expect(throws: MRZExtractionError.lineLengthDiffers) {

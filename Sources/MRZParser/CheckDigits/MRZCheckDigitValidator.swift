@@ -1,45 +1,20 @@
-public protocol MRZCheckDigitCalculator: Sendable {
-    func calculateCheckDigitValue(characters: [Character]) -> Int?
-}
-
 public struct MRZCheckDigitValidator<T: Equatable & Sendable & Identifiable>: Sendable {
 
-    /// Indicates all the areas of the MRZ that will be used in a single check digit's calculation.
-    public struct CheckDigitCalcInputDefinition: Sendable {
-
-        /// Counting from 1 as the first character, as MRZ specs usually do.
-        public typealias CharacterPosition = Int
-
-        /// Defines the parts of the line in the MRZ contributing to this check digit calculation, if any.
-        public enum Line: Sendable {
-            case notUsed
-            case `in`([ClosedRange<CharacterPosition>])
-
-            var asIndexRanges: [ClosedRange<Int>] {
-                return switch self {
-                case .notUsed: []
-                case .in(let ranges):
-                    ranges.map { ($0.lowerBound - 1)...($0.upperBound - 1) }
-                }
-            }
-        }
-
-        public let segmentsByLine: [Line]
-
-        public init(segmentsByLine: [Line]) {
-            self.segmentsByLine = segmentsByLine
-        }
-    }
-
-    private let checkDigitInputs: [CheckDigitCalcInputDefinition]
+    private let checkDigitInputs: [MRZCheckDigitInputDefinition]
     private let calculator: MRZCheckDigitCalculator
+    private let checkDigitLabel: T
 
-    public init(checkDigitInputs: [CheckDigitCalcInputDefinition], calculator: MRZCheckDigitCalculator) {
+    public init(
+        checkDigitInputs: [MRZCheckDigitInputDefinition],
+        calculator: MRZCheckDigitCalculator,
+        checkDigitLabel: T
+    ) {
         self.checkDigitInputs = checkDigitInputs
         self.calculator = calculator
+        self.checkDigitLabel = checkDigitLabel
     }
 
-    public func verifyCheckDigits(extractions: [[MRZExtraction<T>]], checkDigitLabel: T) -> Bool {
+    public func verifyCheckDigits(extractions: [[MRZExtraction<T>]]) -> Bool {
 
         // Get all the check digit values recorded in the MRZ
         let expectedCheckDigits: [Int] = extractions.flatMap { extractionsOnLine in

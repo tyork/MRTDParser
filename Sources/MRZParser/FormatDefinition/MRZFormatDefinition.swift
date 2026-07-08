@@ -1,5 +1,5 @@
 
-public struct MRZFormatDefinition<T: Identifiable & Sendable & Equatable>: Sendable, CustomStringConvertible, Equatable {
+public struct MRZFormatDefinition<T: Identifiable & Sendable & Equatable>: Sendable, Equatable, CustomStringConvertible {
 
     public struct MRZElement: Equatable, Sendable {
         public let length: Int
@@ -11,10 +11,18 @@ public struct MRZFormatDefinition<T: Identifiable & Sendable & Equatable>: Senda
         }
     }
 
+    public let documentCodeFilter: MRZDocumentCodeFilter
     public let elementsByLine: [[MRZElement]]
+    public let checkDigits: [MRZCheckDigitInputDefinition]
 
-    public init(elementsByLine: [[MRZElement]]) {
+    public init(
+        documentCodeFilter: MRZDocumentCodeFilter,
+        elementsByLine: [[MRZElement]],
+        checkDigits: [MRZCheckDigitInputDefinition]
+    ) {
+        self.documentCodeFilter = documentCodeFilter
         self.elementsByLine = elementsByLine
+        self.checkDigits = checkDigits
     }
 
     public var description: String {
