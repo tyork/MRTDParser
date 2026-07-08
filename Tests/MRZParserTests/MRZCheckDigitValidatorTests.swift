@@ -53,11 +53,11 @@ struct MRZCheckDigitValidatorTests {
         ])
 
         let extractions = try format.extract(mrzLines: sampleMRZ)
-        let validator = MRZCheckDigitValidator<TestFieldName>(checkDigitInputRanges: [
-            .init(rangesByLine: [[], [1...12]]),
-            .init(rangesByLine: [[], [28...33]]),
-            .init(rangesByLine: [[1...36], [1...35]])
-        ])
+        let validator = MRZCheckDigitValidator<TestFieldName>(checkDigitInputs: [
+            .init(segmentsByLine: [.notUsed, .in([1...12])]),
+            .init(segmentsByLine: [.notUsed, .in([28...33])]),
+            .init(segmentsByLine: [.in([1...36]), .in([1...35])])
+        ], calculator: ICAOCheckDigitCalculator())
 
         #expect(validator.verifyCheckDigits(extractions: extractions, checkDigitLabel: .checkDigit))
     }

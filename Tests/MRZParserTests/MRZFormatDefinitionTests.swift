@@ -86,5 +86,4 @@ struct MRZFormatDefinitionTests {
             let _ = try format.extract(mrzLines: mrz)
         }
     }
-
 }
