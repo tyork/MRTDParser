@@ -1,4 +1,4 @@
-public struct MRZExtraction<T: Sendable & Identifiable> {
+public struct MRZExtraction<T: MRZElementLabel> {
     public let text: String
     public let label: T?
 

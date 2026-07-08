@@ -1,4 +1,4 @@
-public struct MRZParser<T: Sendable & Equatable & Identifiable> {
+public struct MRZParser<T: MRZElementLabel> {
 
     private let format: MRZFormatDefinition<T>
     private let extractor: MRZContentExtractor<T>
@@ -19,6 +19,7 @@ public struct MRZParser<T: Sendable & Equatable & Identifiable> {
         if let validator, !validator.verifyCheckDigits(extractions: extractions) {
             throw MRZParsingError.inconsistentCheckDigit
         }
-        return try S(extractions: extractions)
+        let extractionCollection = MRZExtractionCollection(extractions: extractions)
+        return try S(extractions: extractionCollection)
     }
 }

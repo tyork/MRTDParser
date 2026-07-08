@@ -1,4 +1,4 @@
 public protocol MRZRepresentable {
-    associatedtype T: Sendable & Equatable & Identifiable
-    init(extractions: [[MRZExtraction<T>]]) throws
+    associatedtype T: MRZElementLabel
+    init(extractions: MRZExtractionCollection<T>) throws
 }

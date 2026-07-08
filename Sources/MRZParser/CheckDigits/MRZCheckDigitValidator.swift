@@ -1,4 +1,4 @@
-public struct MRZCheckDigitValidator<T: Equatable & Sendable & Identifiable>: Sendable {
+public struct MRZCheckDigitValidator<T: MRZElementLabel>: Sendable {
 
     private let checkDigitInputs: [MRZCheckDigitInputDefinition]
     private let calculator: MRZCheckDigitCalculator

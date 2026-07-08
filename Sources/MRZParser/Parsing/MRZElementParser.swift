@@ -61,7 +61,7 @@ public struct MRZElementParser {
 
     public func parseEntityCodeElement(_ string: String) throws -> String {
         let trimmed = string.trimmingMRZFiller()
-        guard MRZEntityCode.allCodes.contains(trimmed) else {
+        guard MRZEntity.allCodes.contains(trimmed) else {
             throw MRZParsingError.unknownIssuerOrNationalityCode(string)
         }
         return trimmed

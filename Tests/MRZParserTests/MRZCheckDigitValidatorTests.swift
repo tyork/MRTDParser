@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import MRZParser
 
-private enum TestFieldName: Identifiable, Sendable {
+private enum TestFieldName: MRZElementLabel {
     case documentCode
     case issuingCountry
     case lastName
@@ -64,7 +64,7 @@ struct MRZCheckDigitValidatorTests {
         let extractions = try extractor.extract(mrzLines: sampleMRZ)
         let validator = MRZCheckDigitValidator<TestFieldName>(
             checkDigitInputs: format.checkDigits,
-            calculator: ICAOCheckDigitCalculator(),
+            calculator: MRTDCheckDigitCalculator(),
             checkDigitLabel: .checkDigit
         )
 

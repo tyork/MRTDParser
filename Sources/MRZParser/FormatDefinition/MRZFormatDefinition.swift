@@ -1,5 +1,5 @@
 
-public struct MRZFormatDefinition<T: Identifiable & Sendable & Equatable>: Sendable, Equatable, CustomStringConvertible {
+public struct MRZFormatDefinition<T: MRZElementLabel>: Sendable, Equatable, CustomStringConvertible {
 
     public struct MRZElement: Equatable, Sendable {
         public let length: Int

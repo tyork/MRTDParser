@@ -1,7 +1,10 @@
-public enum MRZEntityCode {
+public enum MRZEntity {
+
+    public typealias Code = String
+
     /// Valid country/organisation identifiers for travel document issuers and subject nationalities as listed in [ICAO 9303 part 3](https://www.icao.int/sites/default/files/publications/DocSeries/9303_p3_cons_en.pdf),
     /// a superset of [ISO 3166-1 Alpha-3](https://www.iso.org/iso-3166-country-codes.html).
-    public static let allCodes: Set<String> = [
+    public static let allCodes: Set<Code> = [
         "ABW", "AFG", "AGO", "AIA", "ALA", "ALB", "AND", "ARE", "ARG", "ARM",
         "ASM", "ATA", "ATF", "ATG", "AUS", "AUT", "AZE", "BDI", "BEL", "BEN",
         "BES", "BFA", "BGD", "BGR", "BHR", "BHS", "BIH", "BLM", "BLR", "BLZ",

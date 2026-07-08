@@ -1,4 +1,4 @@
-public struct ICAOCheckDigitCalculator: Sendable, MRZCheckDigitCalculator {
+public struct MRTDCheckDigitCalculator: Sendable, MRZCheckDigitCalculator {
 
     public init() {}
 

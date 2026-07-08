@@ -1,4 +1,4 @@
-public struct MRZContentExtractor<T: Identifiable & Sendable & Equatable>: Sendable {
+public struct MRZContentExtractor<T: MRZElementLabel>: Sendable {
 
     private struct MRZAbsoluteElement {
         let label: T?
