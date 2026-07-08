@@ -105,7 +105,7 @@ extension TravelDocumentSummary: MRZRepresentable {
             sex: try parser.parseSexElement(extractions.getExactlyOneOf(.sex)),
             dateOfBirth: try parser.parseFlexibleDateElement(extractions.getExactlyOneOf(.dateOfExpiry)),
             optionalData: try extractions.getAllOf(.optionalData).map { try parser.parseUnformattedMRZElement($0) },
-            asBACPassword: ""
+            asBACPassword: "" // TODO: BAC password
         )
     }
 }
