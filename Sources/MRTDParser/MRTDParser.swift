@@ -13,7 +13,7 @@ public struct MRTDParser {
             MRTDFormats.makeMRVB()
         ]
 
-        let calculator = MRTDCheckDigitCalculator()
+        let calculator = ICAOCheckDigitCalculator()
         formatParsers = formats.map { format in
             let validator = MRZCheckDigitValidator(
                 calculator: calculator,

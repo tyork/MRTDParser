@@ -63,7 +63,7 @@ struct MRZCheckDigitValidatorTests {
         let extractor = MRZContentExtractor(elementsByLine: format.elementsByLine)
         let extractions = try extractor.extract(mrzLines: sampleMRZ)
         let validator = MRZCheckDigitValidator<TestFieldName>(
-            calculator: MRTDCheckDigitCalculator(),
+            calculator: ICAOCheckDigitCalculator(),
             checkDigitLabel: .checkDigit
         )
 
