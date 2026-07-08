@@ -1,3 +1,5 @@
+import MRZParser
+
 public struct MRTDParser {
 
     private let formatParsers: [MRZParser<MRTDElementLabel>]
@@ -14,11 +16,14 @@ public struct MRTDParser {
         let calculator = MRTDCheckDigitCalculator()
         formatParsers = formats.map { format in
             let validator = MRZCheckDigitValidator(
-                checkDigitInputs: format.checkDigits,
                 calculator: calculator,
                 checkDigitLabel: MRTDElementLabel.checkDigit
             )
-            return .init(format: format, validator: validator)
+            return .init(
+                format: format,
+                transformer: MRTDLongDocumentNumberTransformer(),
+                validator: validator
+            )
         }
     }
 

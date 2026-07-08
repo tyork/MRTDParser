@@ -1,3 +1,5 @@
+import MRZParser
+
 public enum MRTDElementLabel: MRZElementLabel {
     case documentCode
     case documentNumber

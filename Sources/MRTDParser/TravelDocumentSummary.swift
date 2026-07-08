@@ -1,4 +1,5 @@
 import Foundation
+import MRZParser
 
 /// A structured model of the information stored in the Machine Readable Zone of a passport or other travel
 /// document, made up of data about the document itself (expiry date, issuer, document number, etc) and
@@ -95,17 +96,31 @@ extension TravelDocumentSummary: MRZRepresentable {
 
         let parser = MRZElementParser()
 
+        let docCode = try extractions.getExactlyOneOf(.documentCode)
+        let docNumber = try extractions.getExactlyOneOf(.documentNumber)
+        let dateOfExpiry = try extractions.getExactlyOneOf(.dateOfExpiry)
+        let issuer = try extractions.getExactlyOneOf(.issuer)
+        let name = try extractions.getExactlyOneOf(.name)
+        let nationality = try extractions.getExactlyOneOf(.nationality)
+        let sex = try extractions.getExactlyOneOf(.sex)
+        let dob = try extractions.getExactlyOneOf(.dateOfBirth)
+        let optionalData = try extractions.getAllOf(.optionalData)
+            .map { try parser.parseUnformattedMRZElement($0) }
+            .filter { !$0.isEmpty }
+
+        let checkDigits = extractions.getAllOf(.checkDigit)
+
         self.init(
-            documentCode: try parser.parseUnformattedMRZElement(extractions.getExactlyOneOf(.documentCode)),
-            documentNumber: try parser.parseUnformattedMRZElement(extractions.getExactlyOneOf(.documentNumber)),
-            dateOfExpiry: try parser.parseStrictDateElement(extractions.getExactlyOneOf(.dateOfExpiry)),
-            issuer: try parser.parseEntityCodeElement(extractions.getExactlyOneOf(.issuer)),
-            name: try parser.parseFullNameElement(extractions.getExactlyOneOf(.name)),
-            nationality: try parser.parseEntityCodeElement(extractions.getExactlyOneOf(.nationality)),
-            sex: try parser.parseSexElement(extractions.getExactlyOneOf(.sex)),
-            dateOfBirth: try parser.parseFlexibleDateElement(extractions.getExactlyOneOf(.dateOfExpiry)),
-            optionalData: try extractions.getAllOf(.optionalData).map { try parser.parseUnformattedMRZElement($0) },
-            asBACPassword: "" // TODO: BAC password
+            documentCode: try parser.parseUnformattedMRZElement(docCode),
+            documentNumber: try parser.parseUnformattedMRZElement(docNumber),
+            dateOfExpiry: try parser.parseStrictDateElement(dateOfExpiry),
+            issuer: try parser.parseEntityCodeElement(issuer),
+            name: try parser.parseFullNameElement(name),
+            nationality: try parser.parseEntityCodeElement(nationality),
+            sex: try parser.parseSexElement(sex),
+            dateOfBirth: try parser.parseFlexibleDateElement(dob),
+            optionalData: optionalData,
+            asBACPassword: docNumber + checkDigits[0] + dob + checkDigits[1] + dateOfExpiry + checkDigits[2]
         )
     }
 }

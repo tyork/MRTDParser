@@ -1,20 +1,19 @@
 public struct MRZCheckDigitValidator<T: MRZElementLabel>: Sendable {
-
-    private let checkDigitInputs: [MRZCheckDigitInputDefinition]
     private let calculator: MRZCheckDigitCalculator
     private let checkDigitLabel: T
 
     public init(
-        checkDigitInputs: [MRZCheckDigitInputDefinition],
         calculator: MRZCheckDigitCalculator,
         checkDigitLabel: T
     ) {
-        self.checkDigitInputs = checkDigitInputs
         self.calculator = calculator
         self.checkDigitLabel = checkDigitLabel
     }
 
-    public func verifyCheckDigits(extractions: [[MRZExtraction<T>]]) -> Bool {
+    public func verifyCheckDigits(
+        extractions: [[MRZExtraction<T>]],
+        checkDigitInputs: [MRZCheckDigitInputDefinition]
+    ) -> Bool {
 
         // Get all the check digit values recorded in the MRZ
         let expectedCheckDigits: [Int] = extractions.flatMap { extractionsOnLine in
@@ -24,7 +23,7 @@ public struct MRZCheckDigitValidator<T: MRZElementLabel>: Sendable {
             }
         }
 
-        // Temporary rebuild all the input line strings in the MRZ.
+        // Temporarily rebuild all the input line strings in the MRZ.
         let lineTexts: [String] = extractions.map { extraction in
             extraction.map(\.text).joined()
         }

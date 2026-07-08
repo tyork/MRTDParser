@@ -1,25 +1,38 @@
-public struct MRZParser<T: MRZElementLabel> {
+public struct MRZParser<T: MRZElementLabel>: Sendable {
 
-    private let format: MRZFormatDefinition<T>
+    private let documentCodeFilter: MRZDocumentCodeFilter
+    private let checkDigitInputs: [MRZCheckDigitInputDefinition]
+
     private let extractor: MRZContentExtractor<T>
-    private let validator: MRZCheckDigitValidator<T>?
+    private let extractionTransformer: any MRZExtractionTransformer<T>
+    private let checkDigitValidator: MRZCheckDigitValidator<T>
 
-    public init(format: MRZFormatDefinition<T>, validator: MRZCheckDigitValidator<T>?) {
-        self.format = format
-        self.validator = validator
-        extractor = MRZContentExtractor(format: format)
+    public init(format: MRZFormatDefinition<T>,
+                transformer: any MRZExtractionTransformer<T>,
+                validator: MRZCheckDigitValidator<T>) {
+        documentCodeFilter = format.documentCodeFilter
+        checkDigitInputs = format.checkDigits
+        extractor = MRZContentExtractor(elementsByLine: format.elementsByLine)
+        checkDigitValidator = validator
+        extractionTransformer = transformer
     }
 
     public func isMatchingMRZ(_ mrz: [String]) -> Bool {
-        return format.elementsByLine.count == mrz.count && format.documentCodeFilter.isPrefixMatch(mrz.first ?? "")
+        extractor.expectedLineCount == mrz.count && documentCodeFilter.isPrefixMatch(mrz.first ?? "")
     }
 
     public func parseMRZ<S: MRZRepresentable>(_ mrz: [String]) throws -> S where S.T == T {
         let extractions = try extractor.extract(mrzLines: mrz)
-        if let validator, !validator.verifyCheckDigits(extractions: extractions) {
+
+        let (txExtractions, txCheckDigits) = try extractionTransformer.transform(
+            extractions: extractions,
+            checkDigits: checkDigitInputs
+        )
+
+        guard checkDigitValidator.verifyCheckDigits(extractions: txExtractions, checkDigitInputs: txCheckDigits) else {
             throw MRZParsingError.inconsistentCheckDigit
         }
-        let extractionCollection = MRZExtractionCollection(extractions: extractions)
+        let extractionCollection = MRZExtractionCollection(extractions: txExtractions)
         return try S(extractions: extractionCollection)
     }
 }

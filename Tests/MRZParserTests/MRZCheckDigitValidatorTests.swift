@@ -60,14 +60,13 @@ struct MRZCheckDigitValidatorTests {
             ]
         )
 
-        let extractor = MRZContentExtractor(format: format)
+        let extractor = MRZContentExtractor(elementsByLine: format.elementsByLine)
         let extractions = try extractor.extract(mrzLines: sampleMRZ)
         let validator = MRZCheckDigitValidator<TestFieldName>(
-            checkDigitInputs: format.checkDigits,
             calculator: MRTDCheckDigitCalculator(),
             checkDigitLabel: .checkDigit
         )
 
-        #expect(validator.verifyCheckDigits(extractions: extractions))
+        #expect(validator.verifyCheckDigits(extractions: extractions, checkDigitInputs: format.checkDigits))
     }
 }

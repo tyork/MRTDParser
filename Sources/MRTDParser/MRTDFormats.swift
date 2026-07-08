@@ -1,3 +1,5 @@
+import MRZParser
+
 public enum MRTDFormats {
 
     /// TD1 format MRZs are used in many countries' national ID cards.

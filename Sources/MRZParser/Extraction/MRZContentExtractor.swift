@@ -5,10 +5,14 @@ public struct MRZContentExtractor<T: MRZElementLabel>: Sendable {
         let range: Range<Int>
     }
 
+    public var expectedLineCount: Int {
+        elementsByLine.count
+    }
+
     private let elementsByLine: [[MRZAbsoluteElement]]
 
-    public init(format: MRZFormatDefinition<T>) {
-        elementsByLine = format.elementsByLine.map { line in
+    public init(elementsByLine: [[MRZFormatDefinition<T>.MRZElement]]) {
+        self.elementsByLine = elementsByLine.map { line in
             var absoluteElements: [MRZAbsoluteElement] = []
             var offset = 0
             for element in line {

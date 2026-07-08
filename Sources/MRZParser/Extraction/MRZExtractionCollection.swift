@@ -1,7 +1,6 @@
 
-public struct MRZExtractionCollection<T: Sendable & Identifiable & Hashable> {
+public struct MRZExtractionCollection<T: MRZElementLabel> {
 
-    private let elementParser: MRZElementParser
     private let textById: [T: [String]]
 
     public init(extractions: [[MRZExtraction<T>]]) {
@@ -17,7 +16,6 @@ public struct MRZExtractionCollection<T: Sendable & Identifiable & Hashable> {
 
         textById = [T: [(T, String)]](grouping: nonEmptyExtractions, by: \.0)
             .mapValues { $0.map(\.1) }
-        elementParser = .init()
     }
 
     public func getExactlyOneOf(_ elementType: T) throws -> String {
@@ -34,6 +32,14 @@ public struct MRZExtractionCollection<T: Sendable & Identifiable & Hashable> {
             throw MRZExtractionError.wrongNumberOfElements(String(describing: elementType))
         }
         return elements.first
+    }
+
+    public func getOneOrMoreOf(_ elementType: T) throws -> [String] {
+        let elements = textById[elementType, default: []]
+        guard !elements.isEmpty else {
+            throw MRZExtractionError.wrongNumberOfElements(String(describing: elementType))
+        }
+        return elements
     }
 
     public func getAllOf(_ elementType: T) -> [String] {
