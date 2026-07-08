@@ -1,4 +1,4 @@
-public struct MRZFlexibleDate: Equatable, Sendable {
+public struct MRZFlexibleDate: Equatable, Sendable, CustomStringConvertible {
     public let year: Int?
     public let month: Int?
     public let day: Int?
@@ -7,5 +7,10 @@ public struct MRZFlexibleDate: Equatable, Sendable {
         self.year = year
         self.month = month
         self.day = day
+    }
+
+    public var description: String {
+        return
+            "\(year?.formattedAsTwoDigitDateField ?? "??")-\(month?.formattedAsTwoDigitDateField ?? "??")-\(day?.formattedAsTwoDigitDateField ?? "??")"
     }
 }

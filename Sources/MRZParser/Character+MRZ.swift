@@ -6,6 +6,10 @@ extension Character {
         static let letterRange: ClosedRange<UInt8> = 65...90
     }
 
+    static var mrzFillerCharacter: Character {
+        Character(UnicodeScalar(MRZCharacterASCIIValues.filler))
+    }
+
     public var isValidMRZCharacter: Bool {
         guard let asciiValue else { return false }
         switch asciiValue {
@@ -16,5 +20,9 @@ extension Character {
         default:
             return false
         }
+    }
+
+    public var isMRZFiller: Bool {
+        return asciiValue == MRZCharacterASCIIValues.filler
     }
 }
