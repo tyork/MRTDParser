@@ -52,7 +52,8 @@ struct MRZCheckDigitValidatorTests {
             ]
         ])
 
-        let extractions = try format.extract(mrzLines: sampleMRZ)
+        let extractor = MRZContentExtractor(format: format)
+        let extractions = try extractor.extract(mrzLines: sampleMRZ)
         let validator = MRZCheckDigitValidator<TestFieldName>(checkDigitInputs: [
             .init(segmentsByLine: [.notUsed, .in([1...12])]),
             .init(segmentsByLine: [.notUsed, .in([28...33])]),

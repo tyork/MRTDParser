@@ -53,7 +53,8 @@ struct MRZFormatDefinitionTests {
         ])
 
         // Joining all the extracted text together should produce the input mrz
-        let extractions = try format.extract(mrzLines: sampleMRZ)
+        let extractor = MRZContentExtractor(format: format)
+        let extractions = try extractor.extract(mrzLines: sampleMRZ)
         let extractedContentByLine = extractions.map { $0.map(\.text).joined() }
         #expect(extractedContentByLine == sampleMRZ)
     }
@@ -66,8 +67,9 @@ struct MRZFormatDefinitionTests {
             ]
         ])
 
+        let extractor = MRZContentExtractor(format: format)
         #expect(throws: MRZExtractionError.lineCountDiffers) {
-            let _ = try format.extract(mrzLines: sampleMRZ)
+            let _ = try extractor.extract(mrzLines: sampleMRZ)
         }
     }
 
@@ -82,8 +84,9 @@ struct MRZFormatDefinitionTests {
             ]
         ])
 
+        let extractor = MRZContentExtractor(format: format)
         #expect(throws: MRZExtractionError.lineLengthDiffers) {
-            let _ = try format.extract(mrzLines: mrz)
+            let _ = try extractor.extract(mrzLines: mrz)
         }
     }
 }

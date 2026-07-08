@@ -1,14 +1,4 @@
-public struct MRZFormatDefinition<T: Identifiable & Sendable>: Sendable, CustomStringConvertible {
-
-    public struct MRZElement {
-        public let length: Int
-        public let label: T?
-
-        public init(length: Int, label: T?) {
-            self.length = length
-            self.label = label
-        }
-    }
+public struct MRZContentExtractor<T: Identifiable & Sendable & Equatable>: Sendable {
 
     private struct MRZAbsoluteElement {
         let label: T?
@@ -17,8 +7,8 @@ public struct MRZFormatDefinition<T: Identifiable & Sendable>: Sendable, CustomS
 
     private let elementsByLine: [[MRZAbsoluteElement]]
 
-    public init(elementsByLine relativeElements: [[MRZElement]]) {
-        elementsByLine = relativeElements.map { line in
+    public init(format: MRZFormatDefinition<T>) {
+        elementsByLine = format.elementsByLine.map { line in
             var absoluteElements: [MRZAbsoluteElement] = []
             var offset = 0
             for element in line {
@@ -48,21 +38,5 @@ public struct MRZFormatDefinition<T: Identifiable & Sendable>: Sendable, CustomS
                 return .init(text: String(line[start..<end]), label: element.label)
             }
         }
-    }
-
-    public var description: String {
-        var text = ""
-        for line in elementsByLine {
-            for element in line {
-                let length = element.range.count
-                if length < 2 {
-                    text += "-"
-                } else {
-                    text += "[" + String(repeating: ".", count: length - 2) + "]"
-                }
-            }
-            text += "\n"
-        }
-        return text
     }
 }
