@@ -1,15 +1,5 @@
 public struct MRZFormatDefinition<T: Identifiable & Sendable>: Sendable, CustomStringConvertible {
 
-    public struct MRZExtraction {
-        public let text: String
-        public let label: T?
-
-        public init(text: String, label: T?) {
-            self.text = text
-            self.label = label
-        }
-    }
-
     public struct MRZElement {
         public let length: Int
         public let label: T?
@@ -44,7 +34,7 @@ public struct MRZFormatDefinition<T: Identifiable & Sendable>: Sendable, CustomS
         }
     }
 
-    public func extract(mrzLines: [String]) throws -> [[MRZExtraction]] {
+    public func extract(mrzLines: [String]) throws -> [[MRZExtraction<T>]] {
         guard mrzLines.count == elementsByLine.count else {
             throw MRZExtractionError.lineCountDiffers
         }
