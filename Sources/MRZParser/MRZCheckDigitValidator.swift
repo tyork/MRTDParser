@@ -23,7 +23,14 @@ public struct MRZCheckDigitValidator<T: Equatable & Sendable & Identifiable> {
 
     public func verifyCheckDigits(extractions: [[MRZExtraction<T>]], checkDigitLabel: T) -> Bool {
 
-        let expectedDigits: [Int?] = checkDigitInputRanges.map { inputRange in
+        let expectedCheckDigits: [Int?] = extractions.flatMap { extractionsOnLine in
+            extractionsOnLine.map { extraction in
+                guard extraction.label == checkDigitLabel else { return nil }
+                return Int(extraction.text)
+            }
+        }
+
+        let computedCheckDigits: [Int?] = checkDigitInputRanges.map { inputRange in
             let characters = zip(inputRange.rangesByLine, extractions).flatMap { ranges, extraction in
                 let baseText = extraction.map(\.text).joined()
                 return ranges.map { range in
@@ -33,11 +40,7 @@ public struct MRZCheckDigitValidator<T: Equatable & Sendable & Identifiable> {
             }.map { $0 }
             return computeICAOCheckDigit(characters: characters)
         }
-        let checkDigits = extractions
-            .flatMap { $0.filter { $0.label == checkDigitLabel } }
-            .map(\.text)
-            .map(Int.init)
-        return expectedDigits == checkDigits
+        return expectedCheckDigits == computedCheckDigits
     }
 
     private func computeICAOCheckDigit(characters: [Character]) -> Int? {
