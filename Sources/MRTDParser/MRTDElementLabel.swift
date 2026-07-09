@@ -20,7 +20,7 @@ public enum MRTDElementLabel: MRZElementLabel {
 
 // MARK: - factory methods to make the specs a bit more bearable to read
 
-public extension MRZFormatDefinition.MRZElement where T == MRTDElementLabel {
+public extension MRZFormatDefinition.DataElement where T == MRTDElementLabel {
 
     // MARK: - Fixed length elements
 

@@ -15,7 +15,7 @@ public struct MRZContentExtractor<T: MRZElementLabel>: Sendable {
 
     private let elementsByLine: [[MRZAbsoluteElement]]
 
-    public init(elementsByLine: [[MRZFormatDefinition<T>.MRZElement]]) {
+    public init(elementsByLine: [[MRZFormatDefinition<T>.DataElement]]) {
         self.elementsByLine = elementsByLine.map { line in
             var absoluteElements: [MRZAbsoluteElement] = []
             var offset = 0

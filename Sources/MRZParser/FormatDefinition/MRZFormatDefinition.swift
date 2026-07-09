@@ -1,7 +1,7 @@
 
 public struct MRZFormatDefinition<T: MRZElementLabel>: Sendable, Equatable, CustomStringConvertible {
 
-    public struct MRZElement: Equatable, Sendable {
+    public struct DataElement: Equatable, Sendable {
         public let length: Int
         public let label: T?
 
@@ -12,12 +12,12 @@ public struct MRZFormatDefinition<T: MRZElementLabel>: Sendable, Equatable, Cust
     }
 
     public let documentCodeFilter: MRZDocumentCodeFilter
-    public let elementsByLine: [[MRZElement]]
+    public let elementsByLine: [[DataElement]]
     public let checkDigits: [MRZCheckDigitInputDefinition]
 
     public init(
         documentCodeFilter: MRZDocumentCodeFilter,
-        elementsByLine: [[MRZElement]],
+        elementsByLine: [[DataElement]],
         checkDigits: [MRZCheckDigitInputDefinition]
     ) {
         self.documentCodeFilter = documentCodeFilter
