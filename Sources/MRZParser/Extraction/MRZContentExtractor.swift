@@ -5,13 +5,8 @@ public struct MRZContentExtractor<T: MRZElementLabel>: Sendable {
         let range: ClosedRange<Int>
     }
 
-    public var expectedLineCount: Int {
-        elementsByLine.count
-    }
-
-    public var expectedLineLength: Int {
-        (elementsByLine.last?.last?.range.upperBound ?? 0) + 1
-    }
+    public let expectedLineCount: Int
+    public let expectedLineLength: Int
 
     private let elementsByLine: [[MRZAbsoluteElement]]
 
@@ -30,14 +25,16 @@ public struct MRZContentExtractor<T: MRZElementLabel>: Sendable {
             }
             return absoluteElements
         }
+        expectedLineCount = self.elementsByLine.count
+        expectedLineLength = (self.elementsByLine.last?.last?.range.upperBound ?? 0) + 1
     }
 
     public func extract(mrzLines: [String]) throws -> [[MRZExtraction<T>]] {
-        guard mrzLines.count == elementsByLine.count else {
+        guard mrzLines.count == expectedLineCount else {
             throw MRZExtractionError.lineCountDiffers
         }
         return try zip(mrzLines, elementsByLine).map { line, elements in
-            guard line.count == (elements.last?.range.upperBound ?? 0) + 1 else {
+            guard line.count == expectedLineLength else {
                 throw MRZExtractionError.lineLengthDiffers
             }
             return elements.map { element in
