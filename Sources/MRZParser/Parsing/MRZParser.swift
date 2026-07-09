@@ -5,16 +5,21 @@ public struct MRZParser<T: MRZElementLabel>: Sendable {
 
     private let extractor: MRZContentExtractor<T>
     private let extractionTransformer: any MRZExtractionTransformer<T>
-    private let checkDigitValidator: MRZCheckDigitValidator<T>
+    private let checkDigitValidator: CheckDigitValidator
+    private let checkDigitLabel: T
 
-    public init(format: MRZFormatDefinition<T>,
-                transformer: any MRZExtractionTransformer<T>,
-                validator: MRZCheckDigitValidator<T>) {
+    public init(
+        format: MRZFormatDefinition<T>,
+        transformer: any MRZExtractionTransformer<T>,
+        checkDigitCalculator: MRZCheckDigitCalculator,
+        checkDigitLabel: T
+    ) {
         documentCodeFilter = format.documentCodeFilter
         checkDigitInputs = format.checkDigits
         extractor = MRZContentExtractor(elementsByLine: format.elementsByLine)
-        checkDigitValidator = validator
         extractionTransformer = transformer
+        checkDigitValidator = .init(calculator: checkDigitCalculator)
+        self.checkDigitLabel = checkDigitLabel
     }
 
     public func isMatchingMRZ(_ mrz: [String]) -> Bool {
@@ -31,7 +36,18 @@ public struct MRZParser<T: MRZElementLabel>: Sendable {
             checkDigits: checkDigitInputs
         )
 
-        guard checkDigitValidator.verifyCheckDigits(extractions: txExtractions, checkDigitInputs: txCheckDigits) else {
+        let expectedDigitValues: [Int] = txExtractions.flatMap { line in
+            line.compactMap { element in
+                guard element.label == checkDigitLabel else { return nil }
+                return Int(element.text)
+            }
+        }
+
+        guard checkDigitValidator.verifyCheckDigits(
+            mrzLines: mrz,
+            expectedCheckDigits: expectedDigitValues,
+            checkDigitInputs: txCheckDigits
+        ) else {
             throw MRZParsingError.inconsistentCheckDigit
         }
         let extractionCollection = MRZExtractionCollection(extractions: txExtractions)

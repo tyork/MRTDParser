@@ -23,7 +23,7 @@ public enum MRTDFormats {
                     .issuer,
                     .documentNumber(length: 9),
                     .checkDigit,
-                    .optionalDataOrDocumentNumberExtension(length: 15) // TODO: support merging
+                    .optionalDataOrDocumentNumberExtension(length: 15)
                 ],
                 [
                     .dateOfBirth,
@@ -41,7 +41,7 @@ public enum MRTDFormats {
             ],
             checkDigits: [
                 .init(segmentsByLine: [
-                    .in([6...14]), .notUsed, .notUsed // TODO: long doc is 6-14, 16-28
+                    .in([6...14]), .notUsed, .notUsed
                 ]),
                 .init(segmentsByLine: [
                     .notUsed, .in([1...6]), .notUsed
@@ -80,7 +80,7 @@ public enum MRTDFormats {
                     .sex,
                     .dateOfExpiry,
                     .checkDigit,
-                    .optionalDataOrDocumentNumberExtension(length: 7), // TODO: support merging
+                    .optionalDataOrDocumentNumberExtension(length: 7),
                     .checkDigit
                 ]
             ],

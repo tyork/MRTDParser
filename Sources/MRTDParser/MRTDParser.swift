@@ -15,14 +15,11 @@ public struct MRTDParser {
 
         let calculator = ICAOCheckDigitCalculator()
         formatParsers = formats.map { format in
-            let validator = MRZCheckDigitValidator(
-                calculator: calculator,
-                checkDigitLabel: MRTDElementLabel.checkDigit
-            )
             return .init(
                 format: format,
                 transformer: MRTDLongDocumentNumberTransformer(),
-                validator: validator
+                checkDigitCalculator: calculator,
+                checkDigitLabel: .checkDigit
             )
         }
     }

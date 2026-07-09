@@ -86,7 +86,8 @@ struct SampleMRZTests {
         let parsedDocument: SampleDocument = try MRZParser<FRIDCardElementLabel>(
             format: format,
             transformer: EmptyTransformer(),
-            validator: MRZCheckDigitValidator<FRIDCardElementLabel>(calculator: ICAOCheckDigitCalculator(), checkDigitLabel: .checkDigit)
+            checkDigitCalculator: ICAOCheckDigitCalculator(),
+            checkDigitLabel: .checkDigit
         ).parseMRZ(input.components(separatedBy: .newlines))
         #expect(parsedDocument == expectedDocument)
     }
