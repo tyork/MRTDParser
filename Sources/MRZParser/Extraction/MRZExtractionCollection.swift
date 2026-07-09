@@ -5,17 +5,15 @@ public struct MRZExtractionCollection<T: MRZElementLabel> {
 
     public init(extractions: [[MRZExtraction<T>]]) {
 
-        let nonEmptyExtractions: [(T, String)] = extractions
-            .flatMap { $0 }
-            .compactMap {
-            guard let label = $0.label else {
-                return nil
+        var textById: [T: [String]] = [:]
+        for line in extractions {
+            for extraction in line {
+                if let label = extraction.label {
+                    textById[label, default: []] += [extraction.text]
+                }
             }
-            return (label, $0.text)
         }
-
-        textById = [T: [(T, String)]](grouping: nonEmptyExtractions, by: \.0)
-            .mapValues { $0.map(\.1) }
+        self.textById = textById
     }
 
     public func getExactlyOneOf(_ elementType: T) throws -> String {
