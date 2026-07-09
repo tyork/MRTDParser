@@ -97,7 +97,7 @@ extension TravelDocumentSummary: MRZRepresentable {
         let parser = MRZElementParser()
 
         let docCode = try extractions.getExactlyOneOf(.documentCode)
-        let docNumber = try extractions.getExactlyOneOf(.documentNumber)
+        let docNumber = try extractions.getOneOrMoreOf(.documentNumber).joined()
         let dateOfExpiry = try extractions.getExactlyOneOf(.dateOfExpiry)
         let issuer = try extractions.getExactlyOneOf(.issuer)
         let name = try extractions.getExactlyOneOf(.name)

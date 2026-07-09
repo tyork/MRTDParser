@@ -2,11 +2,15 @@ public struct MRZContentExtractor<T: MRZElementLabel>: Sendable {
 
     private struct MRZAbsoluteElement {
         let label: T?
-        let range: Range<Int>
+        let range: ClosedRange<Int>
     }
 
     public var expectedLineCount: Int {
         elementsByLine.count
+    }
+
+    public var expectedLineLength: Int {
+        (elementsByLine.last?.last?.range.upperBound ?? 0) + 1
     }
 
     private let elementsByLine: [[MRZAbsoluteElement]]
@@ -19,7 +23,7 @@ public struct MRZContentExtractor<T: MRZElementLabel>: Sendable {
                 let startOfNextElement = offset + element.length
                 let absoluteElement = MRZAbsoluteElement(
                     label: element.label,
-                    range: offset..<startOfNextElement
+                    range: offset...(startOfNextElement - 1)
                 )
                 absoluteElements.append(absoluteElement)
                 offset = startOfNextElement
@@ -33,13 +37,13 @@ public struct MRZContentExtractor<T: MRZElementLabel>: Sendable {
             throw MRZExtractionError.lineCountDiffers
         }
         return try zip(mrzLines, elementsByLine).map { line, elements in
-            guard line.count == elements.last?.range.upperBound else {
+            guard line.count == (elements.last?.range.upperBound ?? 0) + 1 else {
                 throw MRZExtractionError.lineLengthDiffers
             }
             return elements.map { element in
                 let start = line.index(line.startIndex, offsetBy: element.range.lowerBound)
                 let end = line.index(line.startIndex, offsetBy: element.range.upperBound)
-                return .init(text: String(line[start..<end]), label: element.label)
+                return .init(text: String(line[start...end]), label: element.label, range: element.range)
             }
         }
     }

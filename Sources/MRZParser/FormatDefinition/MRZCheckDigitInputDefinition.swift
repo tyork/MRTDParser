@@ -10,11 +10,17 @@ public struct MRZCheckDigitInputDefinition: Sendable, Equatable {
         case notUsed
         case `in`([ClosedRange<CharacterPosition>])
 
-        var asIndexRanges: [ClosedRange<Int>] {
+        public var asIndexRanges: [ClosedRange<Int>] {
+            return asCharacterPositionRanges.map {
+                ($0.lowerBound - 1)...($0.upperBound - 1)
+            }
+        }
+
+        public var asCharacterPositionRanges: [ClosedRange<CharacterPosition>] {
             return switch self {
             case .notUsed: []
             case .in(let ranges):
-                ranges.map { ($0.lowerBound - 1)...($0.upperBound - 1) }
+                ranges
             }
         }
     }

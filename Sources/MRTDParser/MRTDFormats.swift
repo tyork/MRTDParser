@@ -122,6 +122,7 @@ public enum MRTDFormats {
                     .dateOfExpiry,
                     .checkDigit,
                     .optionalData(length: 14),
+                    .checkDigit,
                     .checkDigit
                 ]
             ],
@@ -134,6 +135,9 @@ public enum MRTDFormats {
                 ]),
                 .init(segmentsByLine: [
                     .notUsed, .in([22...27])
+                ]),
+                .init(segmentsByLine: [
+                    .notUsed, .in([29...42])
                 ]),
                 .init(segmentsByLine: [
                     .notUsed, .in([1...10, 14...20, 22...43])

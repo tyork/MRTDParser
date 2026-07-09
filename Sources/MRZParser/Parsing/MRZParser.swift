@@ -18,7 +18,9 @@ public struct MRZParser<T: MRZElementLabel>: Sendable {
     }
 
     public func isMatchingMRZ(_ mrz: [String]) -> Bool {
-        extractor.expectedLineCount == mrz.count && documentCodeFilter.isPrefixMatch(mrz.first ?? "")
+        extractor.expectedLineCount == mrz.count
+        && documentCodeFilter.isPrefixMatch(mrz.first ?? "")
+        && mrz.allSatisfy({ $0.count == extractor.expectedLineLength })
     }
 
     public func parseMRZ<S: MRZRepresentable>(_ mrz: [String]) throws -> S where S.T == T {
