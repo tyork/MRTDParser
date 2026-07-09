@@ -4,7 +4,6 @@ public struct MRZExtractionCollection<T: MRZElementLabel> {
     private let textById: [T: [String]]
 
     public init(extractions: [[MRZExtraction<T>]]) {
-
         var textById: [T: [String]] = [:]
         for line in extractions {
             for extraction in line {
