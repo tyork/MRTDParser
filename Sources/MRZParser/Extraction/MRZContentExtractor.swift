@@ -1,47 +1,84 @@
 public struct MRZContentExtractor<T: MRZElementLabel>: Sendable {
 
-    private struct MRZAbsoluteElement {
+    private struct AbsoluteElement {
         let label: T?
         let range: ClosedRange<Int>
     }
 
     public let expectedLineCount: Int
-    public let expectedLineLength: Int
+    public let expectedLineLengths: [Int]
 
-    private let elementsByLine: [[MRZAbsoluteElement]]
+    private let elements: [AbsoluteElement]
+    private let checkDigits: [[ClosedRange<Int>]]
 
-    public init(elementsByLine: [[MRZFormatDefinition<T>.DataElement]]) {
-        self.elementsByLine = elementsByLine.map { line in
-            var absoluteElements: [MRZAbsoluteElement] = []
-            var offset = 0
+    public init(
+        elementsByLine: [[MRZFormatDefinition<T>.DataElement]],
+        checkDigits: [MRZFormatDefinition<T>.CheckDigitInputDefinition]
+    ) {
+        var position = 0
+        var elements: [AbsoluteElement] = []
+        var lineOffsets: [Int] = []
+        for line in elementsByLine {
+            lineOffsets.append(position)
             for element in line {
-                let startOfNextElement = offset + element.length
-                let absoluteElement = MRZAbsoluteElement(
+                let endOfElement = position + element.length - 1
+                let absoluteElement = AbsoluteElement(
                     label: element.label,
-                    range: offset...(startOfNextElement - 1)
+                    range: position...endOfElement
                 )
-                absoluteElements.append(absoluteElement)
-                offset = startOfNextElement
+                elements.append(absoluteElement)
+                position += endOfElement + 1
             }
-            return absoluteElements
+            position += 1 // newline
         }
-        expectedLineCount = self.elementsByLine.count
-        expectedLineLength = (self.elementsByLine.last?.last?.range.upperBound ?? 0) + 1
+        self.elements = elements
+        expectedLineCount = elementsByLine.count
+        expectedLineLengths = zip(lineOffsets, lineOffsets.dropFirst()).map { $0.0 - $0.1 }
+
+        self.checkDigits = checkDigits.map { input in
+            return input.inputRanges.map { segment in
+                let lineOffset = lineOffsets[segment.lineNumber - 1]
+                return (lineOffset + segment.range.lowerBound)...(lineOffset + segment.range.upperBound)
+            }
+        }
     }
 
-    public func extract(mrzLines: [String]) throws -> [[MRZExtraction<T>]] {
-        guard mrzLines.count == expectedLineCount else {
-            throw MRZExtractionError.lineCountDiffers
+    public func isCompatibleMRZ(_ mrz: [Character]) -> Bool {
+        var mrzLineLengths: [Int] = []
+        for i in 0..<mrz.count where mrz[i].isNewline {
+            mrzLineLengths.append(i)
+            // Early exit
+            if mrzLineLengths.count > expectedLineCount.nonzeroBitCount
+                || i != expectedLineLengths[mrzLineLengths.count] {
+                return false
+            }
         }
-        return try zip(mrzLines, elementsByLine).map { line, elements in
-            guard line.count == expectedLineLength else {
+        return mrzLineLengths == expectedLineLengths
+    }
+
+    public func extract(mrz: [Character]) throws -> [MRZExtraction<T>] {
+        return try elements.map { element in
+            guard element.range.upperBound < mrz.count else {
                 throw MRZExtractionError.lineLengthDiffers
             }
-            return elements.map { element in
-                let start = line.index(line.startIndex, offsetBy: element.range.lowerBound)
-                let end = line.index(line.startIndex, offsetBy: element.range.upperBound)
-                return .init(text: String(line[start...end]), label: element.label, range: element.range)
-            }
+            return .init(
+                text: String(mrz[element.range]),
+                label: element.label,
+                range: element.range
+            )
         }
+    }
+
+    public func calculateCheckDigits(mrz: [Character], calculator: MRZCheckDigitCalculator) -> [Int?] {
+
+        // For each check digit, take the indicated segments from the MRZ lines,
+        // stick them together and compute the expected value.
+        let computedCheckDigits: [Int?] = checkDigits.map { input in
+            let checkDigitInputText = input.flatMap { range in
+                return mrz[range]
+            }
+            return calculator.calculateCheckDigitValue(characters: [Character](checkDigitInputText))
+        }
+        return computedCheckDigits
     }
 }

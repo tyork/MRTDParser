@@ -14,8 +14,8 @@ public struct MRZDocumentCodeFilter: Equatable, Sendable {
         self.validPrefixes = validPrefixes
     }
 
-    public func isPrefixMatch(_ string: String) -> Bool {
-        let prefix = string.prefix(2)
+    public func isPrefixMatch(_ mrz: [Character]) -> Bool {
+        let prefix = mrz.prefix(2)
         guard prefix.count == 2,
             let first = prefix.first,
             let second = prefix.last,

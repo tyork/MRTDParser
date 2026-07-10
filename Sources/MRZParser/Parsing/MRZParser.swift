@@ -1,11 +1,11 @@
 public struct MRZParser<T: MRZElementLabel>: Sendable {
 
     private let documentCodeFilter: MRZDocumentCodeFilter
-    private let checkDigitInputs: [MRZCheckDigitInputDefinition]
+//    private let checkDigitInputs: [MRZCheckDigitInputDefinition]
 
     private let extractor: MRZContentExtractor<T>
     private let extractionTransformer: any MRZExtractionTransformer<T>
-    private let checkDigitValidator: CheckDigitValidator
+    private let checkDigitCalculator: MRZCheckDigitCalculator
     private let checkDigitLabel: T
 
     public init(
@@ -15,42 +15,32 @@ public struct MRZParser<T: MRZElementLabel>: Sendable {
         checkDigitLabel: T
     ) {
         documentCodeFilter = format.documentCodeFilter
-        checkDigitInputs = format.checkDigits
-        extractor = MRZContentExtractor(elementsByLine: format.elementsByLine)
+        extractor = MRZContentExtractor(
+            elementsByLine: format.elementsByLine,
+            checkDigits: format.checkDigits
+        )
         extractionTransformer = transformer
-        checkDigitValidator = .init(calculator: checkDigitCalculator)
+        self.checkDigitCalculator = checkDigitCalculator
         self.checkDigitLabel = checkDigitLabel
     }
 
-    public func isMatchingMRZ(_ mrz: [String]) -> Bool {
-        extractor.expectedLineCount == mrz.count
-        && documentCodeFilter.isPrefixMatch(mrz.first ?? "")
-        && mrz.allSatisfy({ $0.count == extractor.expectedLineLength })
+    public func isMatchingMRZ(_ mrz: [Character]) -> Bool {
+        documentCodeFilter.isPrefixMatch(mrz) && extractor.isCompatibleMRZ(mrz)
     }
 
-    public func parseMRZ<S: MRZRepresentable>(_ mrz: [String]) throws -> S where S.T == T {
-        let extractions = try extractor.extract(mrzLines: mrz)
-
+    public func parseMRZ<S: MRZRepresentable>(_ mrz: [Character]) throws -> S where S.T == T {
+        let extractions = try extractor.extract(mrz: mrz)
         let (txExtractions, txCheckDigits) = try extractionTransformer.transform(
             extractions: extractions,
             checkDigits: checkDigitInputs
         )
-
-        let expectedDigitValues: [Int] = txExtractions.flatMap { line in
-            line.compactMap { element in
-                guard element.label == checkDigitLabel else { return nil }
-                return Int(element.text)
-            }
+        let expectedDigitValues: [Int?] = txExtractions.map { element in
+            guard element.label == checkDigitLabel else { return nil }
+            return Int(element.text)
         }
-
-        guard checkDigitValidator.verifyCheckDigits(
-            mrzLines: mrz,
-            expectedCheckDigits: expectedDigitValues,
-            checkDigitInputs: txCheckDigits
-        ) else {
+        guard expectedDigitValues == extractor.calculateCheckDigits(mrz: mrz, calculator: checkDigitCalculator) else {
             throw MRZParsingError.inconsistentCheckDigit
         }
-        let extractionCollection = MRZExtractionCollection(extractions: txExtractions)
-        return try S(extractions: extractionCollection)
+        return try S(extractions: .init(extractions: txExtractions))
     }
 }

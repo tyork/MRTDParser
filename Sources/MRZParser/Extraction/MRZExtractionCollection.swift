@@ -3,13 +3,11 @@ public struct MRZExtractionCollection<T: MRZElementLabel> {
 
     private let textById: [T: [String]]
 
-    public init(extractions: [[MRZExtraction<T>]]) {
+    public init(extractions: [MRZExtraction<T>]) {
         var textById: [T: [String]] = [:]
-        for line in extractions {
-            for extraction in line {
-                if let label = extraction.label {
-                    textById[label, default: []] += [extraction.text]
-                }
+        for extraction in extractions {
+            if let label = extraction.label {
+                textById[label, default: []] += [extraction.text]
             }
         }
         self.textById = textById

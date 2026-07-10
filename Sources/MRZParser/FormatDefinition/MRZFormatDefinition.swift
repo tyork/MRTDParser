@@ -11,14 +11,36 @@ public struct MRZFormatDefinition<T: MRZElementLabel>: Sendable, Equatable, Cust
         }
     }
 
+    public struct CheckDigitInputDefinition: Equatable, Sendable {
+
+        public struct InputRange: Equatable, Sendable {
+            public typealias LineNumber = Int
+            public typealias CharacterPosition = Int
+
+            public let lineNumber: LineNumber
+            public let range: ClosedRange<CharacterPosition>
+
+            public init(lineNumber: LineNumber, range: ClosedRange<CharacterPosition>) {
+                self.lineNumber = lineNumber
+                self.range = range
+            }
+        }
+
+        public let inputRanges: [InputRange]
+
+        public init(inputRanges: [InputRange]) {
+            self.inputRanges = inputRanges
+        }
+    }
+
     public let documentCodeFilter: MRZDocumentCodeFilter
     public let elementsByLine: [[DataElement]]
-    public let checkDigits: [MRZCheckDigitInputDefinition]
+    public let checkDigits: [CheckDigitInputDefinition]
 
     public init(
         documentCodeFilter: MRZDocumentCodeFilter,
         elementsByLine: [[DataElement]],
-        checkDigits: [MRZCheckDigitInputDefinition]
+        checkDigits: [CheckDigitInputDefinition]
     ) {
         self.documentCodeFilter = documentCodeFilter
         self.elementsByLine = elementsByLine
