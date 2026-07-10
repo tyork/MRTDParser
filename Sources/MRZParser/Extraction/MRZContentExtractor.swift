@@ -5,7 +5,6 @@ public struct MRZContentExtractor<T: MRZElementLabel>: Sendable {
         let range: ClosedRange<Int>
     }
 
-    public let expectedLineCount: Int
     public let expectedLineLengths: [Int]
 
     private let elements: [AbsoluteElement]
@@ -32,7 +31,6 @@ public struct MRZContentExtractor<T: MRZElementLabel>: Sendable {
             position += 1 // newline
         }
         self.elements = elements
-        expectedLineCount = elementsByLine.count
         expectedLineLengths = zip(lineOffsets, lineOffsets.dropFirst()).map { $0.0 - $0.1 }
 
         self.checkDigits = checkDigits.map { input in
@@ -48,7 +46,7 @@ public struct MRZContentExtractor<T: MRZElementLabel>: Sendable {
         for i in 0..<mrz.count where mrz[i].isNewline {
             mrzLineLengths.append(i)
             // Early exit
-            if mrzLineLengths.count > expectedLineCount.nonzeroBitCount
+            if mrzLineLengths.count > expectedLineLengths.count
                 || i != expectedLineLengths[mrzLineLengths.count] {
                 return false
             }
