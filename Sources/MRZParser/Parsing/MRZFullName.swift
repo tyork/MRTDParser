@@ -1,3 +1,5 @@
+import Foundation
+
 /// Name of the subject of the travel document.
 ///
 /// ICAO represent names as being composed of primary and (optional)
@@ -28,6 +30,30 @@ public struct MRZFullName: Equatable, Sendable, CustomStringConvertible {
         self.isPotentiallyTruncated = isPotentiallyTruncated
     }
 
+    public init(characters: [Character]) throws {
+        guard characters.allSatisfy(\.isValidMRZCharacter) else {
+            throw MRZParsingError.invalidElementContent(characters)
+        }
+
+        let nameComponents = String(characters)
+            .trimmingMRZFiller()
+            .components(separatedBy: "<<")
+
+        guard let primary = nameComponents.first else {
+            throw MRZParsingError.invalidElementContent(characters)
+        }
+
+        guard (1...2).contains(nameComponents.count) else {
+            throw MRZParsingError.invalidElementContent(characters)
+        }
+
+        self.init(
+            primaryIdentifier: primary.replacingFillCharactersInNameComponent(),
+            secondaryIdentifier: nameComponents.last?.replacingFillCharactersInNameComponent(),
+            isPotentiallyTruncated: characters.last?.isMRZFiller == false
+        )
+    }
+
     public var description: String {
         var name = "\(primaryIdentifier) (Primary)"
         if let secondaryIdentifier {
@@ -37,5 +63,12 @@ public struct MRZFullName: Equatable, Sendable, CustomStringConvertible {
             name += " (Potentially truncated in MRZ)"
         }
         return name
+    }
+}
+
+private extension String {
+
+    func replacingFillCharactersInNameComponent() -> Self {
+        replacingOccurrences(of: String([Character.mrzFillerCharacter]), with: " ")
     }
 }

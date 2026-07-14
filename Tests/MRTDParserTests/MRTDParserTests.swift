@@ -18,18 +18,18 @@ struct MRTDParserTests {
             documentCode: "I",
             documentNumber: "D23145890",
             dateOfExpiry: .init(year: 12, month: 04, day: 15),
-            issuer: "UTO",
+            issuer: .init(code: "UTO"),
             name: .init(
                 primaryIdentifier: "ERIKSSON", secondaryIdentifier: "ANNA MARIA",
                 isPotentiallyTruncated: false),
-            nationality: "UTO",
+            nationality: .init(code: "UTO"),
             sex: .female,
             dateOfBirth: .init(year: 74, month: 08, day: 12),
             optionalData: [],
             asBACPassword: "D23145890774081221204159"
         )
 
-        let parsedDocument: TravelDocumentSummary = try MRTDParser().parse(input)
+        let parsedDocument = try MRTDParser().parse(input)
         #expect(parsedDocument == expectedDocument)
     }
 
@@ -45,11 +45,11 @@ struct MRTDParserTests {
             documentCode: "I",
             documentNumber: "D23145890",
             dateOfExpiry: .init(year: 12, month: 04, day: 15),
-            issuer: "UTO",
+            issuer: .init(code: "UTO"),
             name: .init(
                 primaryIdentifier: "ERIKSSON", secondaryIdentifier: "ANNA MARIA",
                 isPotentiallyTruncated: false),
-            nationality: "UTO",
+            nationality: .init(code: "UTO"),
             sex: .female,
             dateOfBirth: .init(year: 74, month: 08, day: 12),
             optionalData: ["ABCDE", "FGHIJ"],
@@ -73,11 +73,11 @@ struct MRTDParserTests {
             documentCode: "ID",
             documentNumber: "000001115702",
             dateOfExpiry: .init(year: 30, month: 01, day: 06),
-            issuer: "BEL",
+            issuer: .init(code: "BEL"),
             name: .init(
                 primaryIdentifier: "LE MENUIER", secondaryIdentifier: "JENNIFER ANNE",
                 isPotentiallyTruncated: false),
-            nationality: "UTO",
+            nationality: .init(code: "UTO"),
             sex: .female,
             dateOfBirth: .init(year: 95, month: 02, day: 28),
             optionalData: ["95022899874"],
@@ -100,11 +100,11 @@ struct MRTDParserTests {
             documentCode: "I",
             documentNumber: "D23145890",
             dateOfExpiry: .init(year: 12, month: 04, day: 15),
-            issuer: "UTO",
+            issuer: .init(code: "UTO"),
             name: .init(
                 primaryIdentifier: "ERIKSSON", secondaryIdentifier: "ANNA MARIA",
                 isPotentiallyTruncated: false),
-            nationality: "UTO",
+            nationality: .init(code: "UTO"),
             sex: .female,
             dateOfBirth: .init(year: 74, month: 08, day: 12),
             optionalData: [],
@@ -117,6 +117,32 @@ struct MRTDParserTests {
 
     @Test
     func testParse_TD2_LongDocumentNumber() throws {
+//        let input = """
+//            I<UTOSTEVENSON<<PETER<JOHN<<<<<<<<<<
+//            D23145890<UTO3407127M95071227349<<<8
+//            """
+//       // "D23145890 2734 9 340712 7 950712 2"
+//       // "D23145890 7347   340712 2 950712 9"
+//
+//        let expectedDocument = TravelDocumentSummary(
+//            documentCode: "I",
+//            documentNumber: "D23145890734",
+//            dateOfExpiry: .init(year: 95, month: 07, day: 12),
+//            issuer: "UTO",
+//            name: .init(
+//                primaryIdentifier: "STEVENSON", secondaryIdentifier: "PETER JOHN",
+//                isPotentiallyTruncated: false),
+//            nationality: "UTO",
+//            sex: .male,
+//            dateOfBirth: .init(year: 34, month: 07, day: 12),
+//            optionalData: [],
+//            asBACPassword: "D23145890734934071279507122"
+//        )
+//        // "D23145890349340712795071227"
+//
+//        let parsedDocument: TravelDocumentSummary = try MRTDParser().parse(input)
+//        #expect(parsedDocument == expectedDocument)
+
         let input = """
             I<UTOSTEVENSON<<PETER<JOHN<<<<<<<<<<
             D23145890<UTO3407127M95071227349<<<8
@@ -126,11 +152,11 @@ struct MRTDParserTests {
             documentCode: "I",
             documentNumber: "D23145890734",
             dateOfExpiry: .init(year: 95, month: 07, day: 12),
-            issuer: "UTO",
+            issuer: .init(code: "UTO"),
             name: .init(
                 primaryIdentifier: "STEVENSON", secondaryIdentifier: "PETER JOHN",
                 isPotentiallyTruncated: false),
-            nationality: "UTO",
+            nationality: .init(code: "UTO"),
             sex: .male,
             dateOfBirth: .init(year: 34, month: 07, day: 12),
             optionalData: [],
@@ -153,11 +179,11 @@ struct MRTDParserTests {
             documentCode: "PP",
             documentNumber: "L898902C3",
             dateOfExpiry: .init(year: 12, month: 04, day: 15),
-            issuer: "UTO",
+            issuer: .init(code: "UTO"),
             name: .init(
                 primaryIdentifier: "ERIKSSON", secondaryIdentifier: "ANNA MARIA",
                 isPotentiallyTruncated: false),
-            nationality: "UTO",
+            nationality: .init(code: "UTO"),
             sex: .female,
             dateOfBirth: .init(year: 74, month: 08, day: 12),
             optionalData: ["ZE184226B"],
@@ -180,11 +206,11 @@ struct MRTDParserTests {
             documentCode: "V",
             documentNumber: "L8988901C",
             dateOfExpiry: .init(year: 96, month: 12, day: 10),
-            issuer: "UTO",
+            issuer: .init(code: "UTO"),
             name: .init(
                 primaryIdentifier: "ERIKSSON", secondaryIdentifier: "ANNA MARIA",
                 isPotentiallyTruncated: false),
-            nationality: "XXX",
+            nationality: .init(code: "XXX"),
             sex: .female,
             dateOfBirth: .init(year: 74, month: 08, day: 12),
             optionalData: ["6ZE184226B"],
@@ -209,11 +235,11 @@ struct MRTDParserTests {
             documentCode: "V",
             documentNumber: "L8988901C",
             dateOfExpiry: .init(year: 96, month: 12, day: 10),
-            issuer: "UTO",
+            issuer: .init(code: "UTO"),
             name: .init(
                 primaryIdentifier: "ERIKSSON", secondaryIdentifier: "ANNA MARIA",
                 isPotentiallyTruncated: false),
-            nationality: "XXX",
+            nationality: .init(code: "XXX"),
             sex: .female,
             dateOfBirth: .init(year: 74, month: 08, day: 12),
             optionalData: ["6ZE18422"],
@@ -232,7 +258,7 @@ struct MRTDParserTests {
             L8988901C4XXX7408122F96121096ZE18422
             """
 
-        #expect(throws: MRZParsingError.noMatchingFormat) {
+        #expect(throws: MRTDParserError.noMatchingMRTDFormat) {
             let _: TravelDocumentSummary = try MRTDParser().parse(input)
         }
     }
@@ -246,7 +272,7 @@ struct MRTDParserTests {
             <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
             """
 
-        #expect(throws: MRZParsingError.noMatchingFormat) {
+        #expect(throws: MRTDParserError.noMatchingMRTDFormat) {
             let _ = try MRTDParser().parse(input)
         }
     }
@@ -258,7 +284,7 @@ struct MRTDParserTests {
             V<UTO!RIKSSON<<ANNA<MARIA<<<<<<<<<<<
             L8988901C4XXX7408122F96121096ZE18422
             """
-        let expectedElementContent = "!RIKSSON<<ANNA<MARIA<<<<<<<<<<<"
+        let expectedElementContent = [Character]("!RIKSSON<<ANNA<MARIA<<<<<<<<<<<")
 
         #expect(throws: MRZParsingError.invalidElementContent(expectedElementContent)) {
             let _ = try MRTDParser().parse(input)
@@ -270,10 +296,10 @@ struct MRTDParserTests {
 
         let input = """
             V<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<
-            !8988901C4XXX7408122F96121096ZE18422
+            !8988901C<XXX7408122F96121096ZE18422
             """
 
-        #expect(throws: MRZParsingError.invalidElementContent("!8988901C")) {
+        #expect(throws: MRZParsingError.invalidElementContent([Character]("!8988901C"))) {
             let _: TravelDocumentSummary = try MRTDParser().parse(input)
         }
     }
@@ -291,11 +317,11 @@ struct MRTDParserTests {
             documentCode: "I",
             documentNumber: "D23145890",
             dateOfExpiry: .init(year: 12, month: 04, day: 15),
-            issuer: "UTO",
+            issuer: .init(code: "UTO"),
             name: .init(
                 primaryIdentifier: "ERIKSSON", secondaryIdentifier: "ANNA MARIA",
                 isPotentiallyTruncated: false),
-            nationality: "UTO",
+            nationality: .init(code: "UTO"),
             sex: .female,
             dateOfBirth: .init(year: 74, month: 08, day: 12),
             optionalData: [],

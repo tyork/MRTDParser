@@ -1,4 +1,4 @@
-public enum MRZEntity {
+public struct MRZEntity: Equatable, Sendable, CustomStringConvertible {
 
     public typealias Code = String
 
@@ -46,4 +46,22 @@ public enum MRZEntity {
         // End of codes for persons without defined nationality in ICAO-9303
         "UTO"  // Specimen document
     ]
+
+    public let code: Code
+
+    public init(code: Code) {
+        self.code = code
+    }
+
+    public init(characters: [Character]) throws {
+        let trimmed = String(characters).trimmingMRZFiller()
+        guard MRZEntity.allCodes.contains(trimmed) else {
+            throw MRZParsingError.invalidElementContent(characters)
+        }
+        self.init(code: trimmed)
+    }
+
+    public var description: String {
+        code
+    }
 }

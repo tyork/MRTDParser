@@ -9,7 +9,7 @@ struct MRZDocumentCodeFilterTests {
         let filter = MRZDocumentCodeFilter(validPrefixes: [
             "P": .mustMatch(["A"])
         ])
-        #expect(filter.isPrefixMatch("PA"))
+        #expect(filter.isPrefixMatch([Character]("PA")))
     }
 
     @Test
@@ -17,7 +17,7 @@ struct MRZDocumentCodeFilterTests {
         let filter = MRZDocumentCodeFilter(validPrefixes: [
             "P": .mustMatch(["A"])
         ])
-        #expect(filter.isPrefixMatch("QA") == false)
+        #expect(filter.isPrefixMatch([Character]("QA")) == false)
     }
 
     @Test
@@ -25,7 +25,7 @@ struct MRZDocumentCodeFilterTests {
         let filter = MRZDocumentCodeFilter(validPrefixes: [
             "P": .mustMatch(["A"])
         ])
-        #expect(filter.isPrefixMatch("PB") == false)
+        #expect(filter.isPrefixMatch([Character]("PB")) == false)
     }
 
     @Test
@@ -33,7 +33,7 @@ struct MRZDocumentCodeFilterTests {
         let filter = MRZDocumentCodeFilter(validPrefixes: [
             "P": .mustNotBe(["A"])
         ])
-        #expect(filter.isPrefixMatch("PB"))
+        #expect(filter.isPrefixMatch([Character]("PB")))
     }
 
     @Test
@@ -41,7 +41,7 @@ struct MRZDocumentCodeFilterTests {
         let filter = MRZDocumentCodeFilter(validPrefixes: [
             "P": .mustNotBe(["A"])
         ])
-        #expect(filter.isPrefixMatch("QB") == false)
+        #expect(filter.isPrefixMatch([Character]("QB")) == false)
     }
 
     @Test
@@ -49,7 +49,7 @@ struct MRZDocumentCodeFilterTests {
         let filter = MRZDocumentCodeFilter(validPrefixes: [
             "P": .mustNotBe(["A"])
         ])
-        #expect(filter.isPrefixMatch("PA") == false)
+        #expect(filter.isPrefixMatch([Character]("PA")) == false)
     }
 
     @Test
@@ -57,7 +57,7 @@ struct MRZDocumentCodeFilterTests {
         let filter = MRZDocumentCodeFilter(validPrefixes: [
             "P": .anyValidMRZCharacter
         ])
-        #expect(filter.isPrefixMatch("PB"))
+        #expect(filter.isPrefixMatch([Character]("PB")))
     }
 
     @Test
@@ -65,7 +65,7 @@ struct MRZDocumentCodeFilterTests {
         let filter = MRZDocumentCodeFilter(validPrefixes: [
             "P": .anyValidMRZCharacter
         ])
-        #expect(filter.isPrefixMatch("QB") == false)
+        #expect(filter.isPrefixMatch([Character]("QB")) == false)
     }
 
     @Test
@@ -73,6 +73,6 @@ struct MRZDocumentCodeFilterTests {
         let filter = MRZDocumentCodeFilter(validPrefixes: [
             "P": .anyValidMRZCharacter
         ])
-        #expect(filter.isPrefixMatch("P#") == false)
+        #expect(filter.isPrefixMatch([Character]("P#")) == false)
     }
 }

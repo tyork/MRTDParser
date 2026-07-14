@@ -15,22 +15,14 @@ public struct MRZDocumentCodeFilter: Equatable, Sendable {
     }
 
     public func isPrefixMatch(_ mrz: [Character]) -> Bool {
-        let prefix = mrz.prefix(2)
-        guard prefix.count == 2,
-            let first = prefix.first,
-            let second = prefix.last,
-            first.isValidMRZCharacter
-        else {
-            return false
-        }
-
-        return switch validPrefixes[first] {
+        guard mrz.count >= 2 else { return false }
+        return switch validPrefixes[mrz[0]] {
         case .mustMatch(let characters):
-            characters.contains(second)
+            characters.contains(mrz[1])
         case .mustNotBe(let characters):
-            !characters.contains(second)
+            !characters.contains(mrz[1])
         case .anyValidMRZCharacter:
-            second.isValidMRZCharacter
+            mrz[1].isValidMRZCharacter
         case .none:
             false
         }

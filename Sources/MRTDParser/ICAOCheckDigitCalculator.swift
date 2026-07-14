@@ -1,12 +1,12 @@
-public struct ICAOCheckDigitCalculator: Sendable, MRZCheckDigitCalculator {
+public struct ICAOCheckDigitCalculator: Sendable {
 
     public init() {}
 
     public func calculateCheckDigitValue(characters: [Character]) -> Int? {
         let weights = [7, 3, 1]
         var result = 0
-        for (index, character) in characters.enumerated() {
-            guard let characterValue = characterValueInICAOCheckDigitCalculation(character) else {
+        for index in characters.indices {
+            guard let characterValue = characterValueInICAOCheckDigitCalculation(characters[index]) else {
                 return nil
             }
             let weight = weights[index % weights.count]

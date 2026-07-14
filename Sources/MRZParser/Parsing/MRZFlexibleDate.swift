@@ -9,6 +9,21 @@ public struct MRZFlexibleDate: Equatable, Sendable, CustomStringConvertible {
         self.day = day
     }
 
+    public init(characters: [Character]) throws {
+        guard characters.count == 6, characters.allSatisfy(\.isValidMRZCharacter) else {
+            throw MRZParsingError.invalidElementContent(characters)
+        }
+        let year = Int(String(characters[0...1]))
+        let month = Int(String(characters[2...3]))
+        let day = Int(String(characters[4...5]))
+        self.init(year: year, month: month, day: day)
+    }
+
+    public var asStrictDate: MRZStrictDate? {
+        guard let year, let month, let day else { return nil }
+        return .init(year: year, month: month, day: day)
+    }
+
     public var description: String {
         return
             "\(year?.formattedAsTwoDigitDateField ?? "??")-\(month?.formattedAsTwoDigitDateField ?? "??")-\(day?.formattedAsTwoDigitDateField ?? "??")"

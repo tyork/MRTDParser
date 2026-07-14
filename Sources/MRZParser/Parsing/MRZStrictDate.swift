@@ -11,6 +11,20 @@ public struct MRZStrictDate: Equatable, Sendable, CustomStringConvertible {
         self.day = day
     }
 
+    public init(characters: [Character]) throws {
+        guard characters.count == 6, characters.allSatisfy(\.isValidMRZCharacter) else {
+            throw MRZParsingError.invalidElementContent(characters)
+        }
+        guard
+            let year = Int(String(characters[0...1])),
+            let month = Int(String(characters[2...3])),
+            let day = Int(String(characters[4...5]))
+        else {
+            throw MRZParsingError.invalidElementContent(characters)
+        }
+        self.init(year: year, month: month, day: day)
+    }
+
     public var description: String {
         return
             "\(year.formattedAsTwoDigitDateField)-\(month.formattedAsTwoDigitDateField)-\(day.formattedAsTwoDigitDateField)"

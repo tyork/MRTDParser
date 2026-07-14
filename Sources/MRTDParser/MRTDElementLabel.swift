@@ -11,6 +11,7 @@ public enum MRTDElementLabel: MRZElementLabel {
     case dateOfBirth
     case optionalData
     case checkDigit
+    case compositeCheckDigit
     case optionalDataOrDocumentNumberExtension
 
     public var id: Self {
@@ -20,7 +21,7 @@ public enum MRTDElementLabel: MRZElementLabel {
 
 // MARK: - factory methods to make the specs a bit more bearable to read
 
-public extension MRZFormatDefinition.DataElement where T == MRTDElementLabel {
+public extension MRZFormatDefinition.DataElement where Label == MRTDElementLabel {
 
     // MARK: - Fixed length elements
 
@@ -35,6 +36,7 @@ public extension MRZFormatDefinition.DataElement where T == MRTDElementLabel {
     static let dateOfBirth: Self = .init(length: dateLength, label: .dateOfBirth)
     static let dateOfExpiry: Self = .init(length: dateLength, label: .dateOfExpiry)
     static let checkDigit: Self = .init(length: digitLength, label: .checkDigit)
+    static let compositeCheckDigit: Self = .init(length: digitLength, label: .compositeCheckDigit)
 
     // MARK: - Variable length elements
 

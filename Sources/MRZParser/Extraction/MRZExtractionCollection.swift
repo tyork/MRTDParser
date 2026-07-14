@@ -1,43 +1,38 @@
+public struct MRZExtractionCollection<Label: MRZElementLabel>: Sendable, Equatable {
 
-public struct MRZExtractionCollection<T: MRZElementLabel> {
+    public typealias Content = [Character]
 
-    private let textById: [T: [String]]
+    private let textByLabel: [Label: [Content]]
 
-    public init(extractions: [MRZExtraction<T>]) {
-        var textById: [T: [String]] = [:]
-        for extraction in extractions {
-            if let label = extraction.label {
-                textById[label, default: []] += [extraction.text]
-            }
-        }
-        self.textById = textById
+    public init(textByLabel: [Label: [Content]]) {
+        self.textByLabel = textByLabel
     }
 
-    public func getExactlyOneOf(_ elementType: T) throws -> String {
-        let elements = textById[elementType, default: []]
+    public func getExactlyOneOf(_ label: Label) throws -> Content {
+        let elements = textByLabel[label, default: []]
         guard elements.count == 1, let element = elements.first else {
-            throw MRZExtractionError.wrongNumberOfElements(String(describing: elementType))
+            throw MRZExtractionError.wrongNumberOfElements(String(describing: label))
         }
         return element
     }
 
-    public func getZeroOrOneOf(_ elementType: T) throws -> String? {
-        let elements = textById[elementType, default: []]
+    public func getZeroOrOneOf(_ label: Label) throws -> Content? {
+        let elements = textByLabel[label, default: []]
         guard elements.count <= 1 else {
-            throw MRZExtractionError.wrongNumberOfElements(String(describing: elementType))
+            throw MRZExtractionError.wrongNumberOfElements(String(describing: label))
         }
         return elements.first
     }
 
-    public func getOneOrMoreOf(_ elementType: T) throws -> [String] {
-        let elements = textById[elementType, default: []]
+    public func getOneOrMoreOf(_ label: Label) throws -> [Content] {
+        let elements = textByLabel[label, default: []]
         guard !elements.isEmpty else {
-            throw MRZExtractionError.wrongNumberOfElements(String(describing: elementType))
+            throw MRZExtractionError.wrongNumberOfElements(String(describing: label))
         }
         return elements
     }
 
-    public func getAllOf(_ elementType: T) -> [String] {
-        return textById[elementType, default: []]
+    public func getAllOf(_ label: Label) -> [Content] {
+        return textByLabel[label, default: []]
     }
 }

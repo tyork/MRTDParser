@@ -29,13 +29,13 @@ public struct TravelDocumentSummary: Equatable, Sendable, CustomStringConvertibl
 
     /// The entity that issued this travel document as an ISO 3166-1
     /// style three letter code.
-    public let issuer: MRZEntity.Code
+    public let issuer: MRZEntity
 
     /// Name of the subject of the travel document.
     public let name: MRZFullName
 
     /// Nationality of the subject of the travel document.
-    public let nationality: MRZEntity.Code
+    public let nationality: MRZEntity
 
     /// Sex of the subject of the travel document (may be undisclosed).
     public let sex: MRZSex
@@ -54,9 +54,9 @@ public struct TravelDocumentSummary: Equatable, Sendable, CustomStringConvertibl
         documentCode: String,
         documentNumber: String,
         dateOfExpiry: MRZStrictDate,
-        issuer: MRZEntity.Code,
+        issuer: MRZEntity,
         name: MRZFullName,
-        nationality: MRZEntity.Code,
+        nationality: MRZEntity,
         sex: MRZSex,
         dateOfBirth: MRZFlexibleDate,
         optionalData: [String],
@@ -90,14 +90,12 @@ public struct TravelDocumentSummary: Equatable, Sendable, CustomStringConvertibl
     }
 }
 
-extension TravelDocumentSummary: MRZRepresentable {
+extension TravelDocumentSummary {
 
-    public init(extractions: MRZExtractionCollection<MRTDElementLabel>) throws {
-
-        let parser = MRZElementParser()
+    public init(extractions: MRZExtractionCollection<MRTDElementLabel>, elementCheckDigits: [MRTDElementLabel: [Character]]) throws {
 
         let docCode = try extractions.getExactlyOneOf(.documentCode)
-        let docNumber = try extractions.getOneOrMoreOf(.documentNumber).joined()
+        let docNumber = try Array(extractions.getOneOrMoreOf(.documentNumber).joined())
         let dateOfExpiry = try extractions.getExactlyOneOf(.dateOfExpiry)
         let issuer = try extractions.getExactlyOneOf(.issuer)
         let name = try extractions.getExactlyOneOf(.name)
@@ -105,22 +103,26 @@ extension TravelDocumentSummary: MRZRepresentable {
         let sex = try extractions.getExactlyOneOf(.sex)
         let dob = try extractions.getExactlyOneOf(.dateOfBirth)
         let optionalData = try extractions.getAllOf(.optionalData)
-            .map { try parser.parseUnformattedMRZElement($0) }
-            .filter { !$0.isEmpty }
+            .compactMap {
+                let asString = try String(mrzCharacters: $0)
+                return asString.isEmpty ? nil : asString
+            }
 
-        let checkDigits = extractions.getAllOf(.checkDigit)
+        let password: [Character] = docNumber + elementCheckDigits[.documentNumber, default: []]
+            + dob + elementCheckDigits[.dateOfBirth, default: []]
+            + dateOfExpiry + elementCheckDigits[.dateOfExpiry, default: []]
 
         self.init(
-            documentCode: try parser.parseUnformattedMRZElement(docCode),
-            documentNumber: try parser.parseUnformattedMRZElement(docNumber),
-            dateOfExpiry: try parser.parseStrictDateElement(dateOfExpiry),
-            issuer: try parser.parseEntityCodeElement(issuer),
-            name: try parser.parseFullNameElement(name),
-            nationality: try parser.parseEntityCodeElement(nationality),
-            sex: try parser.parseSexElement(sex),
-            dateOfBirth: try parser.parseFlexibleDateElement(dob),
+            documentCode: try String(mrzCharacters: docCode),
+            documentNumber: try String(mrzCharacters: docNumber),
+            dateOfExpiry: try MRZStrictDate(characters: dateOfExpiry),
+            issuer: try MRZEntity(characters: issuer),
+            name: try MRZFullName(characters: name),
+            nationality: try MRZEntity(characters: nationality),
+            sex: try MRZSex(characters: sex),
+            dateOfBirth: try MRZFlexibleDate(characters: dob),
             optionalData: optionalData,
-            asBACPassword: docNumber + checkDigits[0] + dob + checkDigits[1] + dateOfExpiry + checkDigits[2]
+            asBACPassword: String(password)
         )
     }
 }
