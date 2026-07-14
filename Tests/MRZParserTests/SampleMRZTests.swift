@@ -28,8 +28,12 @@ struct SampleMRZTests {
         struct SampleDocument: Equatable {
             let issuer: MRZEntity
 
+            init(issuer: MRZEntity) {
+                self.issuer = issuer
+            }
+
             init(extractions: MRZExtractionCollection<FRIDCardElementLabel>) throws {
-                issuer = try MRZEntity(characters: extractions.getExactlyOneOf(.documentCode))
+                self.init(issuer: try MRZEntity(characters: extractions.getExactlyOneOf(.issuingCountry)))
             }
         }
 
@@ -55,30 +59,20 @@ struct SampleMRZTests {
                 ]
             ]
         )
-//
-//        let checkDigits: [
-//            .init(inputRanges: [.init(lineNumber: 2, range: 1...12)]),
-//            .init(inputRanges: [.init(lineNumber: 2, range: 28...33)]),
-//            .init(inputRanges: [
-//                .init(lineNumber: 1, range: 1...36),
-//                .init(lineNumber: 2, range: 1...35)
-//            ])
-//        ]
-//
-//        let input = """
-//            IDFRABERTHIER<<<<<<<<<<<<<<<<<<<<<<<
-//            8806923102858CORINNE<<<<<<<6512068F6
-//            """
-//
-//        let expectedDocument = SampleDocument(documentCode: .init(code: "ID"))
-//
-//        let parser = MRZParser<FRIDCardElementLabel>(
-//            format: format,
-//            layoutTransformer: EmptyTransformer(),
-//            checkDigitCalculator: ICAOCheckDigitCalculator(),
-//            checkDigitLabel: .checkDigit
-//        )
-//        let parsedDocument: SampleDocument = try parser.parseMRZ([Character](input))
-//        #expect(parsedDocument == expectedDocument)
+
+        let input = """
+            IDFRABERTHIER<<<<<<<<<<<<<<<<<<<<<<<
+            8806923102858CORINNE<<<<<<<6512068F6
+            """
+
+        let layout = MRZLayout<FRIDCardElementLabel>(
+            documentCodeFilter: format.documentCodeFilter,
+            elementsByLine: format.elementsByLine
+        )
+
+        let expectedDocument = SampleDocument(issuer: .init(code: "FRA"))
+        let extractions = try layout.extract(mrz: [Character](input))
+        let parsedDocument = try SampleDocument(extractions: extractions)
+        #expect(parsedDocument == expectedDocument)
     }
 }
