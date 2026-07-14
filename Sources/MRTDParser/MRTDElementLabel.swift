@@ -3,20 +3,30 @@ import MRZParser
 public enum MRTDElementLabel: MRZElementLabel {
     case documentCode
     case documentNumber
+    case documentNumberCheckDigit
     case dateOfExpiry
+    case dateOfExpiryCheckDigit
     case issuer
     case name
     case nationality
     case sex
     case dateOfBirth
+    case dateOfBirthCheckDigit
     case optionalData
-    case checkDigit
+    case optionalDataCheckDigit
     case compositeCheckDigit
     case optionalDataOrDocumentNumberExtension
 
     public var id: Self {
         return self
     }
+
+    public static let checkedElements: [MRTDElementLabel: MRTDElementLabel] = [
+        .documentNumber: .documentNumberCheckDigit,
+        .dateOfBirth: .dateOfBirthCheckDigit,
+        .dateOfExpiry: .dateOfExpiryCheckDigit,
+        .optionalData: .optionalDataCheckDigit
+    ]
 }
 
 // MARK: - factory methods to make the specs a bit more bearable to read
@@ -35,7 +45,11 @@ public extension MRZFormatDefinition.DataElement where Label == MRTDElementLabel
     static let sex: Self = .init(length: 1, label: .sex)
     static let dateOfBirth: Self = .init(length: dateLength, label: .dateOfBirth)
     static let dateOfExpiry: Self = .init(length: dateLength, label: .dateOfExpiry)
-    static let checkDigit: Self = .init(length: digitLength, label: .checkDigit)
+
+    static let dateOfBirthCheckDigit: Self = .init(length: digitLength, label: .dateOfBirthCheckDigit)
+    static let dateOfExpiryCheckDigit: Self = .init(length: digitLength, label: .dateOfExpiryCheckDigit)
+    static let documentNumberCheckDigit: Self = .init(length: digitLength, label: .documentNumberCheckDigit)
+    static let optionalDataCheckDigit: Self = .init(length: digitLength, label: .optionalDataCheckDigit)
     static let compositeCheckDigit: Self = .init(length: digitLength, label: .compositeCheckDigit)
 
     // MARK: - Variable length elements

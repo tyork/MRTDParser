@@ -33,15 +33,15 @@ public extension MRTDFormatDefinition {
                         .documentCode,
                         .issuer,
                         .documentNumber(length: 9),
-                        .checkDigit,
+                        .documentNumberCheckDigit,
                         .optionalDataOrDocumentNumberExtension(length: 15)
                     ],
                     [
                         .dateOfBirth,
-                        .checkDigit,
+                        .dateOfBirthCheckDigit,
                         .sex,
                         .dateOfExpiry,
-                        .checkDigit,
+                        .dateOfExpiryCheckDigit,
                         .nationality,
                         .optionalData(length: 11),
                         .compositeCheckDigit
@@ -79,13 +79,13 @@ public extension MRTDFormatDefinition {
                     ],
                     [
                         .documentNumber(length: 9),
-                        .checkDigit,
+                        .documentNumberCheckDigit,
                         .nationality,
                         .dateOfBirth,
-                        .checkDigit,
+                        .dateOfBirthCheckDigit,
                         .sex,
                         .dateOfExpiry,
-                        .checkDigit,
+                        .dateOfExpiryCheckDigit,
                         .optionalDataOrDocumentNumberExtension(length: 7),
                         .compositeCheckDigit
                     ]
@@ -115,15 +115,15 @@ public extension MRTDFormatDefinition {
                     ],
                     [
                         .documentNumber(length: 9),
-                        .checkDigit,
+                        .documentNumberCheckDigit,
                         .nationality,
                         .dateOfBirth,
-                        .checkDigit,
+                        .dateOfBirthCheckDigit,
                         .sex,
                         .dateOfExpiry,
-                        .checkDigit,
+                        .dateOfExpiryCheckDigit,
                         .optionalData(length: 14),
-                        .checkDigit,
+                        .optionalDataCheckDigit,
                         .compositeCheckDigit
                     ]
                 ]
@@ -153,13 +153,13 @@ public extension MRTDFormatDefinition {
                     ],
                     [
                         .documentNumber(length: 9),
-                        .checkDigit,
+                        .documentNumberCheckDigit,
                         .nationality,
                         .dateOfBirth,
-                        .checkDigit,
+                        .dateOfBirthCheckDigit,
                         .sex,
                         .dateOfExpiry,
-                        .checkDigit,
+                        .dateOfExpiryCheckDigit,
                         .optionalData(length: 16)
                     ]
                 ]
@@ -185,13 +185,13 @@ public extension MRTDFormatDefinition {
                     ],
                     [
                         .documentNumber(length: 9),
-                        .checkDigit,
+                        .documentNumberCheckDigit,
                         .nationality,
                         .dateOfBirth,
-                        .checkDigit,
+                        .dateOfBirthCheckDigit,
                         .sex,
                         .dateOfExpiry,
-                        .checkDigit,
+                        .dateOfExpiryCheckDigit,
                         .optionalData(length: 8)
                     ]
                 ]

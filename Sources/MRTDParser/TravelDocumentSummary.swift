@@ -92,25 +92,28 @@ public struct TravelDocumentSummary: Equatable, Sendable, CustomStringConvertibl
 
 extension TravelDocumentSummary {
 
-    public init(extractions: MRZExtractionCollection<MRTDElementLabel>, elementCheckDigits: [MRTDElementLabel: [Character]]) throws {
+    public init(extractions: MRZExtractionCollection<MRTDElementLabel>) throws {
 
         let docCode = try extractions.getExactlyOneOf(.documentCode)
         let docNumber = try Array(extractions.getOneOrMoreOf(.documentNumber).joined())
+        let docNumberCheckDigit = try extractions.getExactlyOneOf(.documentNumberCheckDigit)
         let dateOfExpiry = try extractions.getExactlyOneOf(.dateOfExpiry)
+        let dateOfExpiryCheckDigit = try extractions.getExactlyOneOf(.dateOfExpiryCheckDigit)
         let issuer = try extractions.getExactlyOneOf(.issuer)
         let name = try extractions.getExactlyOneOf(.name)
         let nationality = try extractions.getExactlyOneOf(.nationality)
         let sex = try extractions.getExactlyOneOf(.sex)
-        let dob = try extractions.getExactlyOneOf(.dateOfBirth)
+        let dateOfBirth = try extractions.getExactlyOneOf(.dateOfBirth)
+        let dateOfBirthCheckDigit = try extractions.getExactlyOneOf(.dateOfBirthCheckDigit)
         let optionalData = try extractions.getAllOf(.optionalData)
             .compactMap {
                 let asString = try String(mrzCharacters: $0)
                 return asString.isEmpty ? nil : asString
             }
 
-        let password: [Character] = docNumber + elementCheckDigits[.documentNumber, default: []]
-            + dob + elementCheckDigits[.dateOfBirth, default: []]
-            + dateOfExpiry + elementCheckDigits[.dateOfExpiry, default: []]
+        let password: [Character] = docNumber + docNumberCheckDigit
+            + dateOfBirth + dateOfBirthCheckDigit
+            + dateOfExpiry + dateOfExpiryCheckDigit
 
         self.init(
             documentCode: try String(mrzCharacters: docCode),
@@ -120,7 +123,7 @@ extension TravelDocumentSummary {
             name: try MRZFullName(characters: name),
             nationality: try MRZEntity(characters: nationality),
             sex: try MRZSex(characters: sex),
-            dateOfBirth: try MRZFlexibleDate(characters: dob),
+            dateOfBirth: try MRZFlexibleDate(characters: dateOfBirth),
             optionalData: optionalData,
             asBACPassword: String(password)
         )

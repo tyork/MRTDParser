@@ -19,17 +19,15 @@ public struct MRTDParser {
     public func parse(_ mrz: String) throws -> TravelDocumentSummary {
         let mrzCharacters = [Character](mrz)
         let format = try getFormat(mrzCharacters)
-        let elementCheckDigitsByLabel = getElementCheckDigitsByLabel(mrzCharacters, format: format)
-        // TODO: transform long doc number
-        // TODO: accept zero digits for optional fields
-        guard evaluateElementCheckDigits(mrzCharacters, format: format) else {
-            throw MRTDParserError.inconsistentCheckDigits
-        }
         guard try evaluateCompositeCheckDigit(mrzCharacters, format: format) else {
             throw MRTDParserError.inconsistentCompositeCheckDigit
         }
         let extractions = try format.layout.extract(mrz: mrzCharacters)
-        return try .init(extractions: extractions, elementCheckDigits: elementCheckDigitsByLabel)
+        // TODO: transform long doc number
+        guard try evaluateElementCheckDigits(extractions: extractions) else {
+            throw MRTDParserError.inconsistentCheckDigits
+        }
+        return try .init(extractions: extractions)
     }
 
     private func getFormat(_ mrzCharacters: [Character]) throws -> MRTDFormatDefinition {
@@ -39,36 +37,22 @@ public struct MRTDParser {
         return format
     }
 
-    private func evaluateElementCheckDigits(_ mrzCharacters: [Character], format: MRTDFormatDefinition) -> Bool {
-        let expressedValues = format.layout.elements.compactMap {
-            $0.label == .checkDigit ? Int(String(mrzCharacters[$0.range])) : nil
-        }
-        let calculatedValues = calculateElementCheckDigits(mrzCharacters, format: format)
-        return expressedValues == calculatedValues
-    }
-
-    private func calculateElementCheckDigits(_ mrzCharacters: [Character], format: MRTDFormatDefinition) -> [Int] {
-        let indexesOfCheckDigits = format.layout.elements.indices(where: { $0.label == .checkDigit })
-        // In all valid ICAO formats, a check digit immediately follows the field it's checking.
-        let indexesOfCheckedElements: [Int] = indexesOfCheckDigits.ranges.flatMap { $0.map { $0.advanced(by: -1) } }
-        let checkedContents = indexesOfCheckedElements.map {
-            Array(mrzCharacters[format.layout.elements[$0].range])
-        }
-        return checkedContents.compactMap {
-            calculator.calculateCheckDigitValue(characters: $0)
-        }
-    }
-
-    private func getElementCheckDigitsByLabel(_ mrzCharacters: [Character], format: MRTDFormatDefinition) -> [MRTDElementLabel: [Character]] {
-        // In all valid ICAO formats, a check digit immediately follows the field it's checking.
-        let matches: [(MRTDElementLabel, [Character])] = format.layout.elements.enumerated().compactMap { index, element in
-            guard index > 0, element.label == .checkDigit else {
-                return nil
+    private func evaluateElementCheckDigits(extractions: MRZExtractionCollection<MRTDElementLabel>) throws -> Bool {
+        for (checkedElementLabel, checkDigitLabel) in MRTDElementLabel.checkedElements {
+            guard
+                let checkedElement = try extractions.getZeroOrOneOf(checkedElementLabel),
+                let checkDigit = try extractions.getZeroOrOneOf(checkDigitLabel)
+            else {
+                continue
             }
-            let checkedElement = format.layout.elements[index - 1]
-            return (checkedElement.label, Array(mrzCharacters[element.range]))
+            // TODO: accept zero digits for optional fields
+            let calculatedValue = calculator.calculateCheckDigitValue(characters: checkedElement)
+            let parsedValue = Int(String(checkDigit))
+            guard parsedValue == calculatedValue else {
+                return false
+            }
         }
-        return .init(uniqueKeysWithValues: matches)
+        return true
     }
 
     private func evaluateCompositeCheckDigit(_ mrzCharacters: [Character], format: MRTDFormatDefinition) throws -> Bool {
