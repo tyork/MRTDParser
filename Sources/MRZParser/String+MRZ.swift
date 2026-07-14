@@ -32,16 +32,4 @@ private extension RandomAccessCollection {
         }
         return self[firstIndex..<lastIndex]
     }
-
-    func trimmingSuffix(while predicate: (Self.Element) -> Bool) -> Self.SubSequence {
-        var lastIndex = endIndex
-        while lastIndex > startIndex {
-            let priorIndex = index(before: lastIndex)
-            guard predicate(self[priorIndex]) else {
-                return self[startIndex..<lastIndex]
-            }
-            lastIndex = priorIndex
-        }
-        return self[startIndex..<lastIndex]
-    }
 }

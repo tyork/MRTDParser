@@ -20,6 +20,13 @@ public struct MRTDParser<Output: MRTDMRZConvertible>: Sendable {
         self.formats = formats
     }
 
+    // Extracts the encoded data from the text of a machine readable zone (MRZ) from a passport or
+    /// other travel document conforming to ICAO 9303.
+    /// > The MRZ can contain only the ascii digits 0-9, capital letters A-Z, and the filler character `<`. This
+    /// > function needs the newline characters dividing one line of the MRZ from another to be left in
+    /// > the `text` argument as they enable the parser to identify which MRZ format is in use.
+    /// - Parameter text: the MRZ to process (including newline characters).
+    /// - Returns: An object representing the data encoded by the MRZ.
     public func parse(_ mrz: String) throws -> Output {
         let mrzCharacters = [Character](mrz)
         let format = try getFormat(mrzCharacters)
