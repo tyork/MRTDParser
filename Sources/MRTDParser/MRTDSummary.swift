@@ -4,7 +4,7 @@ import MRZParser
 /// A structured model of the information stored in the Machine Readable Zone of a passport or other travel
 /// document, made up of data about the document itself (expiry date, issuer, document number, etc) and
 /// and the subject of the document (name, date of birth, etc).
-public struct TravelDocumentSummary: Equatable, Sendable, CustomStringConvertible {
+public struct MRTDSummary: Equatable, Sendable, CustomStringConvertible, MRTDMRZConvertible {
 
     /// A two-letter code that identifies the type and subtype of travel document.
     /// Although ICAO restrict the options somewhat, Contracting States have
@@ -99,7 +99,7 @@ public struct TravelDocumentSummary: Equatable, Sendable, CustomStringConvertibl
     }
 }
 
-extension TravelDocumentSummary {
+extension MRTDSummary {
 
     public init(extractions: MRZExtractionCollection<MRTDElementLabel>) throws {
 

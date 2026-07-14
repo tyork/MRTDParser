@@ -6,7 +6,7 @@ final class MRTDParserPerformanceTest: XCTestCase {
     func testInit() {
         measure {
             for _ in 0..<1000 {
-                let _ = MRTDParser()
+                let _ = MRTDParser<MRTDSummary>()
             }
         }
     }
@@ -17,7 +17,7 @@ final class MRTDParserPerformanceTest: XCTestCase {
             00000000<0UTO9204203M220601339204200420<<<24
             """
 
-        let parser = MRTDParser()
+        let parser = MRTDParser<MRTDSummary>()
         measure {
             for _ in 0..<1000 {
                 let _ = try! parser.parse(input)
@@ -33,7 +33,7 @@ final class MRTDParserPerformanceTest: XCTestCase {
             LE<MENUIER<<JENNIFER<ANNE<<<<<
             """
 
-        let parser = MRTDParser()
+        let parser = MRTDParser<MRTDSummary>()
         measure {
             for _ in 0..<1000 {
                 let _ = try! parser.parse(input)

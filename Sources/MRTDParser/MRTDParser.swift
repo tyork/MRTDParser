@@ -5,10 +5,12 @@ import MRZParser
 /// into a structured representation.
 ///
 /// Initialise the parser:
-/// `let parser = TDMRZParser()`
+/// `let parser = TDMRZParser<MRTDSummary>()`
 /// then parse:
 /// `let document = try parser.parse(myMRZString)`
-public struct MRTDParser: Sendable {
+/// If you're not interested in parsing most of the fields you can supply a custom type instead of `MRTDSummary`.
+/// An example of this is `MRTDBACPassword`.
+public struct MRTDParser<Output: MRTDMRZConvertible>: Sendable {
 
     private let formats: [MRTDFormatDefinition]
     private let calculator: ICAOCheckDigitCalculator
@@ -18,7 +20,7 @@ public struct MRTDParser: Sendable {
         self.formats = formats
     }
 
-    public func parse(_ mrz: String) throws -> TravelDocumentSummary {
+    public func parse(_ mrz: String) throws -> Output {
         let mrzCharacters = [Character](mrz)
         let format = try getFormat(mrzCharacters)
         guard try evaluateCompositeCheckDigit(mrzCharacters, format: format) else {
@@ -28,7 +30,7 @@ public struct MRTDParser: Sendable {
         guard try evaluateElementCheckDigits(extractions: extractions) else {
             throw MRTDParserError.inconsistentCheckDigits
         }
-        return try .init(extractions: extractions)
+        return try Output(extractions: extractions)
     }
 
     private func getFormat(_ mrzCharacters: [Character]) throws -> MRTDFormatDefinition {
@@ -92,6 +94,13 @@ public struct MRTDParser: Sendable {
 
 private extension MRZExtractionCollection<MRTDElementLabel> {
 
+    /// Resolve `optionalDataOrDocumentNumberExtension` by merging its content into the `documentNumber` element (if that element is truncated) or by converting it to an  `optionalData` element. `documentNumber` must exist or the method will throw.
+    ///
+    /// The `optionalDataOrDocumentNumberExtension` element permits longer document numbers than can fit in the
+    /// `documentNumber` element. If the `documentNumber` is truncated (indicated by its check digit being a filler character)
+    /// then any content in `optionalDataOrDocumentNumberExtension` represents the second part of the document
+    /// number. If `documentNumber` isn't truncated, then `optionalDataOrDocumentNumberExtension` is an
+    /// `optionalData` element, with no relation to `documentNumber`.
     func applyingLongDocumentNumberSupport(format: MRTDFormatDefinition) throws -> Self {
         guard let dualRoleText = try getZeroOrOneOf(.optionalDataOrDocumentNumberExtension) else {
             // The underlying MRZ format doesn't offer long document number support (good!).

@@ -14,7 +14,7 @@ struct MRTDParserTests {
             ERIKSSON<<ANNA<MARIA<<<<<<<<<<
             """
 
-        let expectedDocument = TravelDocumentSummary(
+        let expectedDocument = MRTDSummary(
             documentCode: "I",
             documentNumber: "D23145890",
             dateOfExpiry: .init(year: 12, month: 04, day: 15),
@@ -29,7 +29,7 @@ struct MRTDParserTests {
             asBACPassword: "D23145890774081221204159"
         )
 
-        let parsedDocument = try MRTDParser().parse(input)
+        let parsedDocument = try MRTDParser<MRTDSummary>().parse(input)
         #expect(parsedDocument == expectedDocument)
     }
 
@@ -41,7 +41,7 @@ struct MRTDParserTests {
             ERIKSSON<<ANNA<MARIA<<<<<<<<<<
             """
 
-        let expectedDocument = TravelDocumentSummary(
+        let expectedDocument = MRTDSummary(
             documentCode: "I",
             documentNumber: "D23145890",
             dateOfExpiry: .init(year: 12, month: 04, day: 15),
@@ -56,7 +56,7 @@ struct MRTDParserTests {
             asBACPassword: "D23145890774081221204159"
         )
 
-        let parsedDocument: TravelDocumentSummary = try MRTDParser().parse(input)
+        let parsedDocument = try MRTDParser<MRTDSummary>().parse(input)
         #expect(parsedDocument == expectedDocument)
     }
 
@@ -69,7 +69,7 @@ struct MRTDParserTests {
             LE<MENUIER<<JENNIFER<ANNE<<<<<
             """
 
-        let expectedDocument = TravelDocumentSummary(
+        let expectedDocument = MRTDSummary(
             documentCode: "ID",
             documentNumber: "000001115702",
             dateOfExpiry: .init(year: 30, month: 01, day: 06),
@@ -84,7 +84,7 @@ struct MRTDParserTests {
             asBACPassword: "000001115702795022863001064"
         )
 
-        let parsedDocument: TravelDocumentSummary = try MRTDParser().parse(input)
+        let parsedDocument = try MRTDParser<MRTDSummary>().parse(input)
         #expect(parsedDocument == expectedDocument)
     }
 
@@ -96,7 +96,7 @@ struct MRTDParserTests {
             D231458907UTO7408122F1204159<<<<<<<6
             """
 
-        let expectedDocument = TravelDocumentSummary(
+        let expectedDocument = MRTDSummary(
             documentCode: "I",
             documentNumber: "D23145890",
             dateOfExpiry: .init(year: 12, month: 04, day: 15),
@@ -111,44 +111,18 @@ struct MRTDParserTests {
             asBACPassword: "D23145890774081221204159"
         )
 
-        let parsedDocument: TravelDocumentSummary = try MRTDParser().parse(input)
+        let parsedDocument = try MRTDParser<MRTDSummary>().parse(input)
         #expect(parsedDocument == expectedDocument)
     }
 
     @Test
     func testParse_TD2_LongDocumentNumber() throws {
-//        let input = """
-//            I<UTOSTEVENSON<<PETER<JOHN<<<<<<<<<<
-//            D23145890<UTO3407127M95071227349<<<8
-//            """
-//       // "D23145890 2734 9 340712 7 950712 2"
-//       // "D23145890 7347   340712 2 950712 9"
-//
-//        let expectedDocument = TravelDocumentSummary(
-//            documentCode: "I",
-//            documentNumber: "D23145890734",
-//            dateOfExpiry: .init(year: 95, month: 07, day: 12),
-//            issuer: "UTO",
-//            name: .init(
-//                primaryIdentifier: "STEVENSON", secondaryIdentifier: "PETER JOHN",
-//                isPotentiallyTruncated: false),
-//            nationality: "UTO",
-//            sex: .male,
-//            dateOfBirth: .init(year: 34, month: 07, day: 12),
-//            optionalData: [],
-//            asBACPassword: "D23145890734934071279507122"
-//        )
-//        // "D23145890349340712795071227"
-//
-//        let parsedDocument: TravelDocumentSummary = try MRTDParser().parse(input)
-//        #expect(parsedDocument == expectedDocument)
-
         let input = """
             I<UTOSTEVENSON<<PETER<JOHN<<<<<<<<<<
             D23145890<UTO3407127M95071227349<<<8
             """
 
-        let expectedDocument = TravelDocumentSummary(
+        let expectedDocument = MRTDSummary(
             documentCode: "I",
             documentNumber: "D23145890734",
             dateOfExpiry: .init(year: 95, month: 07, day: 12),
@@ -163,7 +137,7 @@ struct MRTDParserTests {
             asBACPassword: "D23145890734934071279507122"
         )
 
-        let parsedDocument: TravelDocumentSummary = try MRTDParser().parse(input)
+        let parsedDocument = try MRTDParser<MRTDSummary>().parse(input)
         #expect(parsedDocument == expectedDocument)
     }
 
@@ -175,7 +149,7 @@ struct MRTDParserTests {
             L898902C36UTO7408122F1204159ZE184226B<<<<<10
             """
 
-        let expectedDocument = TravelDocumentSummary(
+        let expectedDocument = MRTDSummary(
             documentCode: "PP",
             documentNumber: "L898902C3",
             dateOfExpiry: .init(year: 12, month: 04, day: 15),
@@ -190,7 +164,7 @@ struct MRTDParserTests {
             asBACPassword: "L898902C3674081221204159"
         )
 
-        let parsedDocument: TravelDocumentSummary = try MRTDParser().parse(input)
+        let parsedDocument = try MRTDParser<MRTDSummary>().parse(input)
         #expect(parsedDocument == expectedDocument)
     }
 
@@ -202,7 +176,7 @@ struct MRTDParserTests {
             L8988901C4XXX7408122F96121096ZE184226B<<<<<<
             """
 
-        let expectedDocument = TravelDocumentSummary(
+        let expectedDocument = MRTDSummary(
             documentCode: "V",
             documentNumber: "L8988901C",
             dateOfExpiry: .init(year: 96, month: 12, day: 10),
@@ -217,7 +191,7 @@ struct MRTDParserTests {
             asBACPassword: "L8988901C474081229612109"
         )
 
-        let parsedDocument: TravelDocumentSummary = try MRTDParser().parse(input)
+        let parsedDocument = try MRTDParser<MRTDSummary>().parse(input)
         #expect(parsedDocument == expectedDocument)
     }
 
@@ -231,7 +205,7 @@ struct MRTDParserTests {
             L8988901C4XXX7408122F96121096ZE18422
             """
 
-        let expectedDocument = TravelDocumentSummary(
+        let expectedDocument = MRTDSummary(
             documentCode: "V",
             documentNumber: "L8988901C",
             dateOfExpiry: .init(year: 96, month: 12, day: 10),
@@ -246,7 +220,7 @@ struct MRTDParserTests {
             asBACPassword: "L8988901C474081229612109"
         )
 
-        let parsedDocument: TravelDocumentSummary = try MRTDParser().parse(input)
+        let parsedDocument = try MRTDParser<MRTDSummary>().parse(input)
         #expect(parsedDocument == expectedDocument)
     }
 
@@ -259,7 +233,7 @@ struct MRTDParserTests {
             """
 
         #expect(throws: MRTDParserError.noMatchingMRTDFormat) {
-            let _: TravelDocumentSummary = try MRTDParser().parse(input)
+            let _ = try MRTDParser<MRTDSummary>().parse(input)
         }
     }
 
@@ -273,7 +247,7 @@ struct MRTDParserTests {
             """
 
         #expect(throws: MRTDParserError.noMatchingMRTDFormat) {
-            let _ = try MRTDParser().parse(input)
+            let _ = try MRTDParser<MRTDSummary>().parse(input)
         }
     }
 
@@ -287,7 +261,7 @@ struct MRTDParserTests {
         let expectedElementContent = [Character]("!RIKSSON<<ANNA<MARIA<<<<<<<<<<<")
 
         #expect(throws: MRZParsingError.invalidElementContent(expectedElementContent)) {
-            let _ = try MRTDParser().parse(input)
+            let _ = try MRTDParser<MRTDSummary>().parse(input)
         }
     }
 
@@ -300,7 +274,7 @@ struct MRTDParserTests {
             """
 
         #expect(throws: MRZParsingError.invalidElementContent([Character]("!8988901C"))) {
-            let _: TravelDocumentSummary = try MRTDParser().parse(input)
+            let _: MRTDSummary = try MRTDParser().parse(input)
         }
     }
 
@@ -313,7 +287,7 @@ struct MRTDParserTests {
             ERIKSSON<<ANNA<MARIA<<<<<<<<<<
             """
 
-        let expectedDocument = TravelDocumentSummary(
+        let expectedDocument = MRTDSummary(
             documentCode: "I",
             documentNumber: "D23145890",
             dateOfExpiry: .init(year: 12, month: 04, day: 15),
@@ -328,8 +302,8 @@ struct MRTDParserTests {
             asBACPassword: "D23145890774081221204159"
         )
 
-        let parser = MRTDParser()
-        let doc: TravelDocumentSummary = try await Task {
+        let parser = MRTDParser<MRTDSummary>()
+        let doc = try await Task {
             return try parser.parse(input)
         }.value
 
