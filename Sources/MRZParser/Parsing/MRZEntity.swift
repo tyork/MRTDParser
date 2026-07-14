@@ -54,7 +54,7 @@ public struct MRZEntity: Equatable, Sendable, CustomStringConvertible {
     }
 
     public init(characters: [Character]) throws {
-        let trimmed = String(characters).trimmingMRZFiller()
+        let trimmed = try String(mrzCharacters: characters)
         guard MRZEntity.allCodes.contains(trimmed) else {
             throw MRZParsingError.invalidElementContent(characters)
         }

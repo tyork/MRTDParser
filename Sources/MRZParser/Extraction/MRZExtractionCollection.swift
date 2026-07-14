@@ -2,7 +2,7 @@ public struct MRZExtractionCollection<Label: MRZElementLabel>: Sendable, Equatab
 
     public typealias Content = [Character]
 
-    private let textByLabel: [Label: [Content]]
+    public let textByLabel: [Label: [Content]]
 
     public init(textByLabel: [Label: [Content]]) {
         self.textByLabel = textByLabel

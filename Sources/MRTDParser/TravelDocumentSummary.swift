@@ -10,6 +10,9 @@ public struct TravelDocumentSummary: Equatable, Sendable, CustomStringConvertibl
     /// Although ICAO restrict the options somewhat, Contracting States have
     /// some control over the second letter in particular and there is no central
     /// list of every type (for now).
+    ///
+    /// > Passports issued after 2027 will have further restrictions on subtype
+    /// > (second character of the code).
     public let documentCode: String
 
     /// The number uniquely identifying the document within its use case
@@ -28,7 +31,9 @@ public struct TravelDocumentSummary: Equatable, Sendable, CustomStringConvertibl
     public let dateOfExpiry: MRZStrictDate
 
     /// The entity that issued this travel document as an ISO 3166-1
-    /// style three letter code.
+    /// style three letter code, with ICAO extensions.
+    ///
+    /// > Some codes may be shorter than three letters.
     public let issuer: MRZEntity
 
     /// Name of the subject of the travel document.
@@ -45,9 +50,13 @@ public struct TravelDocumentSummary: Equatable, Sendable, CustomStringConvertibl
 
     /// Additional data the issuer stores in the MRZ, if present. Filler characters
     /// are filtered out; elements will only be included if non-filler characters remain.
+    ///
+    /// > Some formats permit multiple separate optional data fields - their order
+    /// > in the MRZ is retained in this array.
     public let optionalData: [String]
 
-    /// As a password suitable for authenticating NFC contact with an eMRTD using Basic Access Control (BAC).
+    /// A password suitable for authenticating an NFC connection to an eMRTD
+    /// using the Basic Access Control (BAC) protocol.
     public let asBACPassword: String
 
     public init(
@@ -111,7 +120,8 @@ extension TravelDocumentSummary {
                 return asString.isEmpty ? nil : asString
             }
 
-        let password: [Character] = docNumber + docNumberCheckDigit
+        let password: [Character] =
+            docNumber + docNumberCheckDigit
             + dateOfBirth + dateOfBirthCheckDigit
             + dateOfExpiry + dateOfExpiryCheckDigit
 

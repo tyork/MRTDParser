@@ -118,6 +118,8 @@ struct SampleDocumentTests {
 
     @Test
     func netherlandsServicePassport() throws {
+        // This service passport exercises the personal number check digit logic from
+        // ICAO 9303 pt 4 §4.2.2.2
         let input = """
             PONLDDE<BRUIJN<<WILLEKE<LISELOTTE<<<<<<<<<<<
             SPECI20245NLD8003100F3407231<<<<<<<<<<<<<<<6
@@ -281,6 +283,8 @@ struct SampleDocumentTests {
 
     @Test
     func belgiumIdentityCard() throws {
+        // Exercises the long document number support from ICAO 9303 pt 5 §4.2.2.1 note j
+        // and §4.2.4 "Long document number check digit".
         let input = """
             IDBEL000001115<7027<<<<<<<<<<<
             9502286F3001064UTO950228998747

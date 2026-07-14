@@ -31,25 +31,25 @@ public struct MRZFullName: Equatable, Sendable, CustomStringConvertible {
     }
 
     public init(characters: [Character]) throws {
-        guard characters.allSatisfy(\.isValidMRZCharacter) else {
-            throw MRZParsingError.invalidElementContent(characters)
-        }
-
-        let nameComponents = String(characters)
-            .trimmingMRZFiller()
+        let nameComponents = try String(mrzCharacters: characters)
             .components(separatedBy: "<<")
 
-        guard let primary = nameComponents.first else {
-            throw MRZParsingError.invalidElementContent(characters)
-        }
-
-        guard (1...2).contains(nameComponents.count) else {
+        let primary: String
+        let secondary: String?
+        switch nameComponents.count {
+        case 2:
+            primary = nameComponents[0]
+            secondary = nameComponents[1]
+        case 1:
+            primary = nameComponents[0]
+            secondary = nil
+        default:
             throw MRZParsingError.invalidElementContent(characters)
         }
 
         self.init(
             primaryIdentifier: primary.replacingFillCharactersInNameComponent(),
-            secondaryIdentifier: nameComponents.last?.replacingFillCharactersInNameComponent(),
+            secondaryIdentifier: secondary?.replacingFillCharactersInNameComponent(),
             isPotentiallyTruncated: characters.last?.isMRZFiller == false
         )
     }

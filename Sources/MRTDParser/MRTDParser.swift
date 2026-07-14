@@ -1,12 +1,14 @@
 import MRZParser
 
-public enum MRTDParserError: Error {
-    case inconsistentCheckDigits
-    case inconsistentCompositeCheckDigit
-    case noMatchingMRTDFormat
-}
-
-public struct MRTDParser {
+/// Parse a Machine Readable Zone (MRZ) on a passport, national ID card or
+/// other document conforming to [ICAO Doc Series 9303](https://www.icao.int/publications/doc-series/doc-9303)
+/// into a structured representation.
+///
+/// Initialise the parser:
+/// `let parser = TDMRZParser()`
+/// then parse:
+/// `let document = try parser.parse(myMRZString)`
+public struct MRTDParser: Sendable {
 
     private let formats: [MRTDFormatDefinition]
     private let calculator: ICAOCheckDigitCalculator
@@ -22,8 +24,7 @@ public struct MRTDParser {
         guard try evaluateCompositeCheckDigit(mrzCharacters, format: format) else {
             throw MRTDParserError.inconsistentCompositeCheckDigit
         }
-        let extractions = try format.layout.extract(mrz: mrzCharacters)
-        // TODO: transform long doc number
+        let extractions = try format.layout.extract(mrz: mrzCharacters).applyingLongDocumentNumberSupport(format: format)
         guard try evaluateElementCheckDigits(extractions: extractions) else {
             throw MRTDParserError.inconsistentCheckDigits
         }
@@ -40,15 +41,24 @@ public struct MRTDParser {
     private func evaluateElementCheckDigits(extractions: MRZExtractionCollection<MRTDElementLabel>) throws -> Bool {
         for (checkedElementLabel, checkDigitLabel) in MRTDElementLabel.checkedElements {
             guard
-                let checkedElement = try extractions.getZeroOrOneOf(checkedElementLabel),
-                let checkDigit = try extractions.getZeroOrOneOf(checkDigitLabel)
+                // Order here matters - if there are no relevant check digits then we don't care how many instances of the checked element there may be.
+                // Used for long document number support when we end up with two optional fields but no check digit for them.
+                let checkDigit = try extractions.getZeroOrOneOf(checkDigitLabel),
+                let checkedElement = try extractions.getZeroOrOneOf(checkedElementLabel)
             else {
                 continue
             }
-            // TODO: accept zero digits for optional fields
+
+            if checkDigitLabel == .optionalDataCheckDigit, checkedElement.allSatisfy(\.isMRZFiller), checkDigit == [Character.mrzFillerCharacter] || checkDigit == ["0"] {
+                // Supports ICAO 9303 pt 4, §4.2.2.2; check digit for the personal number field may be zero or filler if the personal number
+                // is all filler characters.
+                continue
+            }
+
             let calculatedValue = calculator.calculateCheckDigitValue(characters: checkedElement)
             let parsedValue = Int(String(checkDigit))
             guard parsedValue == calculatedValue else {
+                // Early exit as the check digits do not match.
                 return false
             }
         }
@@ -77,5 +87,59 @@ public struct MRTDParser {
             throw MRZParsingError.invalidElementContent(checkContent)
         }
         return checkDigit
+    }
+}
+
+private extension MRZExtractionCollection<MRTDElementLabel> {
+
+    func applyingLongDocumentNumberSupport(format: MRTDFormatDefinition) throws -> Self {
+        guard let dualRoleText = try getZeroOrOneOf(.optionalDataOrDocumentNumberExtension) else {
+            // The underlying MRZ format doesn't offer long document number support (good!).
+            return self
+        }
+        guard try getZeroOrOneOf(.documentNumberCheckDigit) == [Character.mrzFillerCharacter] else {
+            // Although the format supports long document numbers, this extraction doesn't make use of it.
+            // Re-label the dual role field so it's an additional piece of optional text.
+            return try transformingDualRoleElementToOptionalData(dualRoleText, layout: format.layout)
+        }
+        // This extraction is making use of long document number support as defined in ICAO 9303.
+        return try transformingDualRoleElementToDocumentNumberExtension(dualRoleText)
+    }
+
+    private func transformingDualRoleElementToOptionalData(_ newOptionalData: [Character], layout: MRZLayout<MRTDElementLabel>) throws -> Self {
+        var newTextByLabel = textByLabel
+        var allOptionalData = newTextByLabel[.optionalData, default: []]
+        if !allOptionalData.isEmpty {
+            var insertionIndex = 0
+            for element in layout.elements {
+                if element.label == .optionalData {
+                    insertionIndex += 1
+                } else if element.label == .optionalDataOrDocumentNumberExtension {
+                    break
+                }
+            }
+            allOptionalData.insert(newOptionalData, at: insertionIndex)
+        } else {
+            allOptionalData.append(newOptionalData)
+        }
+        newTextByLabel[.optionalData] = allOptionalData
+        newTextByLabel[.optionalDataOrDocumentNumberExtension] = nil
+        return .init(textByLabel: newTextByLabel)
+    }
+
+    private func transformingDualRoleElementToDocumentNumberExtension(_ extensionText: [Character]) throws -> Self {
+
+        var extensionText = extensionText.prefix(while: { !$0.isMRZFiller })
+        guard !extensionText.isEmpty else {
+            throw MRTDParserError.longDocumentNumberInvalidExtension
+        }
+        // The new document check digit is the last non-filler character in the extension field.
+        let newDocNumberCheckDigit = extensionText.removeLast()
+        // Update document number, check digit, and remove the old dual role field.
+        var newTextByLabel = textByLabel
+        newTextByLabel[.documentNumber] = [try getExactlyOneOf(.documentNumber) + extensionText]
+        newTextByLabel[.documentNumberCheckDigit] = [[newDocNumberCheckDigit]]
+        newTextByLabel[.optionalDataOrDocumentNumberExtension] = nil
+        return .init(textByLabel: newTextByLabel)
     }
 }
