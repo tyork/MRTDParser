@@ -1,4 +1,6 @@
-public struct MRZFormatDefinition<Label: MRZElementLabel>: Sendable, Equatable, CustomStringConvertible {
+public struct MRZFormatDefinition<Label: MRZElementLabel>: Sendable, Equatable,
+    CustomStringConvertible
+{
 
     public struct DataElement: Equatable, Sendable {
         public let length: Int

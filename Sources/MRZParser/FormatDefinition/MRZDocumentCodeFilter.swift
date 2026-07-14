@@ -10,7 +10,7 @@ public struct MRZDocumentCodeFilter: Equatable, Sendable {
 
     public let validPrefixes: [Character: SecondCharacterCondition]
 
-    public init(validPrefixes: [Character : SecondCharacterCondition]) {
+    public init(validPrefixes: [Character: SecondCharacterCondition]) {
         self.validPrefixes = validPrefixes
     }
 

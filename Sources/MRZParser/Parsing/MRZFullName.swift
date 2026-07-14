@@ -66,9 +66,9 @@ public struct MRZFullName: Equatable, Sendable, CustomStringConvertible {
     }
 }
 
-private extension String {
+extension String {
 
-    func replacingFillCharactersInNameComponent() -> Self {
+    fileprivate func replacingFillCharactersInNameComponent() -> Self {
         replacingOccurrences(of: String([Character.mrzFillerCharacter]), with: " ")
     }
 }

@@ -12,15 +12,16 @@ public enum MRZSex: Equatable, Sendable {
         guard characters.count == 1, let character = characters.first else {
             throw MRZParsingError.invalidElementContent(characters)
         }
-        self = switch character {
-        case "M":
-            .male
-        case "F":
-            .female
-        case .mrzFillerCharacter:
-            .unspecified
-        default:
-            throw MRZParsingError.invalidElementContent(characters)
-        }
+        self =
+            switch character {
+            case "M":
+                .male
+            case "F":
+                .female
+            case .mrzFillerCharacter:
+                .unspecified
+            default:
+                throw MRZParsingError.invalidElementContent(characters)
+            }
     }
 }

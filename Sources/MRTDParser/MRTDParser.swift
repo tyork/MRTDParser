@@ -33,7 +33,8 @@ public struct MRTDParser<Output: MRTDMRZConvertible>: Sendable {
         guard try evaluateCompositeCheckDigit(mrzCharacters, format: format) else {
             throw MRTDParserError.inconsistentCompositeCheckDigit
         }
-        let extractions = try format.layout.extract(mrz: mrzCharacters).applyingLongDocumentNumberSupport(format: format)
+        let extractions = try format.layout.extract(mrz: mrzCharacters)
+            .applyingLongDocumentNumberSupport(format: format)
         guard try evaluateElementCheckDigits(extractions: extractions) else {
             throw MRTDParserError.inconsistentCheckDigits
         }
@@ -47,7 +48,9 @@ public struct MRTDParser<Output: MRTDMRZConvertible>: Sendable {
         return format
     }
 
-    private func evaluateElementCheckDigits(extractions: MRZExtractionCollection<MRTDElementLabel>) throws -> Bool {
+    private func evaluateElementCheckDigits(extractions: MRZExtractionCollection<MRTDElementLabel>)
+        throws -> Bool
+    {
         for (checkedElementLabel, checkDigitLabel) in MRTDElementLabel.checkedElements {
             guard
                 // Order here matters - if there are no relevant check digits then we don't care how many instances of the checked element there may be.
@@ -58,7 +61,9 @@ public struct MRTDParser<Output: MRTDMRZConvertible>: Sendable {
                 continue
             }
 
-            if checkDigitLabel == .optionalDataCheckDigit, checkedElement.allSatisfy(\.isMRZFiller), checkDigit == [Character.mrzFillerCharacter] || checkDigit == ["0"] {
+            if checkDigitLabel == .optionalDataCheckDigit, checkedElement.allSatisfy(\.isMRZFiller),
+                checkDigit == [Character.mrzFillerCharacter] || checkDigit == ["0"]
+            {
                 // Supports ICAO 9303 pt 4, §4.2.2.2; check digit for the personal number field may be zero or filler if the personal number
                 // is all filler characters.
                 continue
@@ -74,13 +79,16 @@ public struct MRTDParser<Output: MRTDMRZConvertible>: Sendable {
         return true
     }
 
-    private func evaluateCompositeCheckDigit(_ mrzCharacters: [Character], format: MRTDFormatDefinition) throws -> Bool {
+    private func evaluateCompositeCheckDigit(
+        _ mrzCharacters: [Character], format: MRTDFormatDefinition
+    ) throws -> Bool {
         guard
             let expressedValue = format
                 .layout
                 .elements
-                .compactMap({$0.label == .compositeCheckDigit ? Int(String(mrzCharacters[$0.range])) : nil
-        }).first
+                .compactMap({
+                    $0.label == .compositeCheckDigit ? Int(String(mrzCharacters[$0.range])) : nil
+                }).first
         else {
             return true
         }
@@ -88,7 +96,9 @@ public struct MRTDParser<Output: MRTDMRZConvertible>: Sendable {
         return expressedValue == calculatedValue
     }
 
-    private func calculateCompositeCheckDigit(_ mrzCharacters: [Character], format: MRTDFormatDefinition) throws -> Int {
+    private func calculateCompositeCheckDigit(
+        _ mrzCharacters: [Character], format: MRTDFormatDefinition
+    ) throws -> Int {
         let checkContent = format.compositeCheckDigitRanges.flatMap {
             mrzCharacters[$0]
         }
@@ -101,7 +111,7 @@ public struct MRTDParser<Output: MRTDMRZConvertible>: Sendable {
 
 // MARK: Extended document number element handling
 
-private extension MRZExtractionCollection<MRTDElementLabel> {
+extension MRZExtractionCollection<MRTDElementLabel> {
 
     /// Resolve `optionalDataOrDocumentNumberExtension` by merging its content into the `documentNumber` element (if that element is truncated) or by converting it to an  `optionalData` element. `documentNumber` must exist or the method will throw.
     ///
@@ -111,7 +121,8 @@ private extension MRZExtractionCollection<MRTDElementLabel> {
     /// then any content in `optionalDataOrDocumentNumberExtension` represents the second part of the document
     /// number. If `documentNumber` isn't truncated, then `optionalDataOrDocumentNumberExtension` is an
     /// `optionalData` element, with no relation to `documentNumber`.
-    func applyingLongDocumentNumberSupport(format: MRTDFormatDefinition) throws -> Self {
+    fileprivate func applyingLongDocumentNumberSupport(format: MRTDFormatDefinition) throws -> Self
+    {
         guard let dualRoleText = try getZeroOrOneOf(.optionalDataOrDocumentNumberExtension) else {
             // The underlying MRZ format doesn't offer long document number support (good!).
             return self
@@ -119,13 +130,16 @@ private extension MRZExtractionCollection<MRTDElementLabel> {
         guard try getZeroOrOneOf(.documentNumberCheckDigit) == [Character.mrzFillerCharacter] else {
             // Although the format supports long document numbers, this extraction doesn't make use of it.
             // Re-label the dual role field so it's an additional piece of optional text.
-            return try transformingDualRoleElementToOptionalData(dualRoleText, layout: format.layout)
+            return try transformingDualRoleElementToOptionalData(
+                dualRoleText, layout: format.layout)
         }
         // This extraction is making use of long document number support as defined in ICAO 9303.
         return try transformingDualRoleElementToDocumentNumberExtension(dualRoleText)
     }
 
-    private func transformingDualRoleElementToOptionalData(_ newOptionalData: [Character], layout: MRZLayout<MRTDElementLabel>) throws -> Self {
+    private func transformingDualRoleElementToOptionalData(
+        _ newOptionalData: [Character], layout: MRZLayout<MRTDElementLabel>
+    ) throws -> Self {
         var newTextByLabel = textByLabel
         var allOptionalData = newTextByLabel[.optionalData, default: []]
         if !allOptionalData.isEmpty {
@@ -146,7 +160,9 @@ private extension MRZExtractionCollection<MRTDElementLabel> {
         return .init(textByLabel: newTextByLabel)
     }
 
-    private func transformingDualRoleElementToDocumentNumberExtension(_ extensionText: [Character]) throws -> Self {
+    private func transformingDualRoleElementToDocumentNumberExtension(_ extensionText: [Character])
+        throws -> Self
+    {
 
         var extensionText = extensionText.prefix(while: { !$0.isMRZFiller })
         guard !extensionText.isEmpty else {

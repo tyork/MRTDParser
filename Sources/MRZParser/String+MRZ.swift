@@ -11,9 +11,9 @@ extension String {
     }
 }
 
-private extension RandomAccessCollection {
+extension RandomAccessCollection {
 
-    func trimming(while predicate: (Self.Element) -> Bool) -> Self.SubSequence {
+    fileprivate func trimming(while predicate: (Self.Element) -> Bool) -> Self.SubSequence {
         var firstIndex = startIndex
         while firstIndex < endIndex {
             guard predicate(self[firstIndex]) else {

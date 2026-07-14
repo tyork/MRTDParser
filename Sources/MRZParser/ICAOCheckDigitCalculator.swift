@@ -6,7 +6,8 @@ public struct ICAOCheckDigitCalculator: Sendable {
         let weights = [7, 3, 1]
         var result = 0
         for index in characters.indices {
-            guard let characterValue = characterValueInICAOCheckDigitCalculation(characters[index]) else {
+            guard let characterValue = characterValueInICAOCheckDigitCalculation(characters[index])
+            else {
                 return nil
             }
             let weight = weights[index % weights.count]

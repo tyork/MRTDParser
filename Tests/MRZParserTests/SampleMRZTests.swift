@@ -33,12 +33,13 @@ struct SampleMRZTests {
             }
 
             init(extractions: MRZExtractionCollection<FRIDCardElementLabel>) throws {
-                self.init(issuer: try MRZEntity(characters: extractions.getExactlyOneOf(.issuingCountry)))
+                self.init(
+                    issuer: try MRZEntity(characters: extractions.getExactlyOneOf(.issuingCountry)))
             }
         }
 
         let format = MRZFormatDefinition<FRIDCardElementLabel>(
-            documentCodeFilter: .init(validPrefixes: ["I" : .anyValidMRZCharacter]),
+            documentCodeFilter: .init(validPrefixes: ["I": .anyValidMRZCharacter]),
             elementsByLine: [
                 [
                     .init(length: 2, label: .documentCode),
@@ -60,7 +61,8 @@ struct SampleMRZTests {
             ]
         )
 
-        let input: [Character] = .init("""
+        let input: [Character] = .init(
+            """
             IDFRABERTHIER<<<<<<<<<<<<<<<<<<<<<<<
             8806923102858CORINNE<<<<<<<6512068F6
             """)

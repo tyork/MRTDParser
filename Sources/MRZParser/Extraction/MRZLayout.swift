@@ -29,7 +29,7 @@ public struct MRZLayout<Label: MRZElementLabel>: Sendable, Equatable {
                 }
                 position += element.length
             }
-            position += 1 // newline
+            position += 1  // newline
         }
         lineOffsets.append(position)
         let expectedLineLengths = zip(lineOffsets, lineOffsets.dropFirst()).map { $0.1 - $0.0 - 1 }

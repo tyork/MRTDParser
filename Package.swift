@@ -15,7 +15,7 @@ let package = Package(
         .library(
             name: "MRTDParser",
             targets: ["MRTDParser"]
-        ),
+        )
     ],
     targets: [
         .target(

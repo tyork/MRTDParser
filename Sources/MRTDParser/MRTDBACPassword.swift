@@ -18,9 +18,9 @@ public struct MRTDBACPassword: Sendable, MRTDMRZConvertible, Equatable, CustomSt
         let birthDateCheckDigit = try extractions.getExactlyOneOf(.dateOfBirthCheckDigit)
 
         let passwordContents: [Character] =
-        documentNumber + documentNumberCheckDigit
-        + birthDate + birthDateCheckDigit
-        + expiryDate + expiryDateCheckDigit
+            documentNumber + documentNumberCheckDigit
+            + birthDate + birthDateCheckDigit
+            + expiryDate + expiryDateCheckDigit
 
         self.init(password: String(passwordContents))
     }

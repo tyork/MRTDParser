@@ -31,7 +31,7 @@ public enum MRTDElementLabel: MRZElementLabel {
 
 // MARK: - factory methods to make the specs a bit more bearable to read
 
-public extension MRZFormatDefinition.DataElement where Label == MRTDElementLabel {
+extension MRZFormatDefinition.DataElement where Label == MRTDElementLabel {
 
     // MARK: - Fixed length elements
 
@@ -39,34 +39,39 @@ public extension MRZFormatDefinition.DataElement where Label == MRTDElementLabel
     private static let dateLength = 6
     private static let digitLength = 1
 
-    static let issuer: Self = .init(length: iso3166CodeLength, label: .issuer)
-    static let nationality: Self = .init(length: iso3166CodeLength, label: .nationality)
-    static let documentCode: Self = .init(length: 2, label: .documentCode)
-    static let sex: Self = .init(length: 1, label: .sex)
-    static let dateOfBirth: Self = .init(length: dateLength, label: .dateOfBirth)
-    static let dateOfExpiry: Self = .init(length: dateLength, label: .dateOfExpiry)
+    public static let issuer: Self = .init(length: iso3166CodeLength, label: .issuer)
+    public static let nationality: Self = .init(length: iso3166CodeLength, label: .nationality)
+    public static let documentCode: Self = .init(length: 2, label: .documentCode)
+    public static let sex: Self = .init(length: 1, label: .sex)
+    public static let dateOfBirth: Self = .init(length: dateLength, label: .dateOfBirth)
+    public static let dateOfExpiry: Self = .init(length: dateLength, label: .dateOfExpiry)
 
-    static let dateOfBirthCheckDigit: Self = .init(length: digitLength, label: .dateOfBirthCheckDigit)
-    static let dateOfExpiryCheckDigit: Self = .init(length: digitLength, label: .dateOfExpiryCheckDigit)
-    static let documentNumberCheckDigit: Self = .init(length: digitLength, label: .documentNumberCheckDigit)
-    static let optionalDataCheckDigit: Self = .init(length: digitLength, label: .optionalDataCheckDigit)
-    static let compositeCheckDigit: Self = .init(length: digitLength, label: .compositeCheckDigit)
+    public static let dateOfBirthCheckDigit: Self = .init(
+        length: digitLength, label: .dateOfBirthCheckDigit)
+    public static let dateOfExpiryCheckDigit: Self = .init(
+        length: digitLength, label: .dateOfExpiryCheckDigit)
+    public static let documentNumberCheckDigit: Self = .init(
+        length: digitLength, label: .documentNumberCheckDigit)
+    public static let optionalDataCheckDigit: Self = .init(
+        length: digitLength, label: .optionalDataCheckDigit)
+    public static let compositeCheckDigit: Self = .init(
+        length: digitLength, label: .compositeCheckDigit)
 
     // MARK: - Variable length elements
 
-    static func name(length: Int) -> Self {
+    public static func name(length: Int) -> Self {
         .init(length: length, label: .name)
     }
 
-    static func documentNumber(length: Int) -> Self {
+    public static func documentNumber(length: Int) -> Self {
         .init(length: length, label: .documentNumber)
     }
 
-    static func optionalData(length: Int) -> Self {
+    public static func optionalData(length: Int) -> Self {
         .init(length: length, label: .optionalData)
     }
 
-    static func optionalDataOrDocumentNumberExtension(length: Int) -> Self {
+    public static func optionalDataOrDocumentNumberExtension(length: Int) -> Self {
         .init(length: length, label: .optionalDataOrDocumentNumberExtension)
     }
 }

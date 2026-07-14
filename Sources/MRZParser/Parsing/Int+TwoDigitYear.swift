@@ -1,4 +1,3 @@
-
 extension Int {
 
     var formattedAsTwoDigitDateField: String {

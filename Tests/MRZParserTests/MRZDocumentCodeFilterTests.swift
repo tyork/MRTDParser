@@ -1,5 +1,5 @@
-import Testing
 import MRZParser
+import Testing
 
 @Suite
 struct MRZDocumentCodeFilterTests {

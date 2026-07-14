@@ -1,6 +1,6 @@
 import Foundation
-import Testing
 import MRZParser
+import Testing
 
 private enum TestFieldName: Identifiable, Sendable {
     case documentCode
@@ -51,13 +51,14 @@ struct MRZFormatDefinitionTests {
                     .init(length: 1, label: .checkDigit),
                     .init(length: 1, label: .gender),
                     .init(length: 1, label: .checkDigit)
-                ],
+                ]
             ]
         )
         let extractions = try extractor.extract(mrz: [Character](sampleMRZ))
         #expect(try extractions.getExactlyOneOf(.documentCode) == [Character]("ID"))
         #expect(try extractions.getExactlyOneOf(.issuingCountry) == [Character]("FRA"))
-        #expect(try extractions.getExactlyOneOf(.lastName) == [Character]("BERTHIER<<<<<<<<<<<<<<<<<"))
+        #expect(
+            try extractions.getExactlyOneOf(.lastName) == [Character]("BERTHIER<<<<<<<<<<<<<<<<<"))
         #expect(try extractions.getExactlyOneOf(.issueYear) == [Character]("88"))
         #expect(try extractions.getExactlyOneOf(.issueMonth) == [Character]("06"))
         #expect(try extractions.getExactlyOneOf(.issuingDept) == [Character]("923"))
@@ -73,7 +74,7 @@ struct MRZFormatDefinitionTests {
         let extractor = MRZLayout<TestFieldName>(
             elementsByLine: [
                 [
-                    .init(length: 3, label: .documentCode),
+                    .init(length: 3, label: .documentCode)
                 ],
                 [
                     .init(length: 3, label: .issuingCountry)
