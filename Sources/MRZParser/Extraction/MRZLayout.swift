@@ -1,5 +1,7 @@
+/// Describes the layout of elements in the MRZ using a single line coordinate system.
 public struct MRZLayout<Label: MRZElementLabel>: Sendable, Equatable {
 
+    /// Represents an element's location within the layout.
     public struct Element: Sendable, Equatable {
         public let label: Label
         public let range: ClosedRange<Int>

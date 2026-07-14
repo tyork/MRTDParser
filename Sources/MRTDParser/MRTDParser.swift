@@ -92,10 +92,13 @@ public struct MRTDParser<Output: MRTDMRZConvertible>: Sendable {
     }
 }
 
+// MARK: Extended document number element handling
+
 private extension MRZExtractionCollection<MRTDElementLabel> {
 
     /// Resolve `optionalDataOrDocumentNumberExtension` by merging its content into the `documentNumber` element (if that element is truncated) or by converting it to an  `optionalData` element. `documentNumber` must exist or the method will throw.
     ///
+    /// Supports long document numbers (more than 9 characters) offered by the TD1 and TD2 formats.
     /// The `optionalDataOrDocumentNumberExtension` element permits longer document numbers than can fit in the
     /// `documentNumber` element. If the `documentNumber` is truncated (indicated by its check digit being a filler character)
     /// then any content in `optionalDataOrDocumentNumberExtension` represents the second part of the document
