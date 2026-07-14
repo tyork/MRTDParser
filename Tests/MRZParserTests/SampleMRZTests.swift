@@ -60,18 +60,19 @@ struct SampleMRZTests {
             ]
         )
 
-        let input = """
+        let input: [Character] = .init("""
             IDFRABERTHIER<<<<<<<<<<<<<<<<<<<<<<<
             8806923102858CORINNE<<<<<<<6512068F6
-            """
+            """)
 
         let layout = MRZLayout<FRIDCardElementLabel>(
-            documentCodeFilter: format.documentCodeFilter,
             elementsByLine: format.elementsByLine
         )
+        #expect(layout.isCompatibleMRZ(input))
+        #expect(format.documentCodeFilter.isPrefixMatch(input))
 
         let expectedDocument = SampleDocument(issuer: .init(code: "FRA"))
-        let extractions = try layout.extract(mrz: [Character](input))
+        let extractions = try layout.extract(mrz: input)
         let parsedDocument = try SampleDocument(extractions: extractions)
         #expect(parsedDocument == expectedDocument)
     }

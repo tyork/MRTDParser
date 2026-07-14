@@ -33,7 +33,6 @@ struct MRZFormatDefinitionTests {
 
         // Joining all the extracted text together should produce the input mrz
         let extractor = MRZLayout<TestFieldName>(
-            documentCodeFilter: .init(validPrefixes: ["I": .mustMatch(["D"])]),
             elementsByLine: [
                 [
                     .init(length: 2, label: .documentCode),
@@ -72,7 +71,6 @@ struct MRZFormatDefinitionTests {
     @Test func lineCountDiffers() {
 
         let extractor = MRZLayout<TestFieldName>(
-            documentCodeFilter: .init(validPrefixes: ["A": .mustMatch(["B"])]),
             elementsByLine: [
                 [
                     .init(length: 3, label: .documentCode),
@@ -92,7 +90,6 @@ struct MRZFormatDefinitionTests {
         let mrz = "ABC"
 
         let extractor = MRZLayout<TestFieldName>(
-            documentCodeFilter: .init(validPrefixes: ["A": .mustMatch(["B"])]),
             elementsByLine: [
                 [
                     .init(length: 3, label: .issuingCountry),

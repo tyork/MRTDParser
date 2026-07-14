@@ -12,11 +12,10 @@ public struct MRZLayout<Label: MRZElementLabel>: Sendable, Equatable {
         }
     }
 
-    public let documentCodeFilter: MRZDocumentCodeFilter
     public let elements: [Element]
     public let expectedLineLengths: [Int]
 
-    public init(documentCodeFilter: MRZDocumentCodeFilter, elementsByLine: [[MRZFormatDefinition<Label>.DataElement]]) {
+    public init(elementsByLine: [[MRZFormatDefinition<Label>.DataElement]]) {
         var position = 0
         var elements: [Element] = []
         var lineOffsets: [Int] = []
@@ -34,17 +33,15 @@ public struct MRZLayout<Label: MRZElementLabel>: Sendable, Equatable {
         }
         lineOffsets.append(position)
         let expectedLineLengths = zip(lineOffsets, lineOffsets.dropFirst()).map { $0.1 - $0.0 - 1 }
-        self.init(documentCodeFilter: documentCodeFilter, elements: elements, expectedLineLengths: expectedLineLengths)
+        self.init(elements: elements, expectedLineLengths: expectedLineLengths)
     }
 
-    public init(documentCodeFilter: MRZDocumentCodeFilter, elements: [Element], expectedLineLengths: [Int]) {
-        self.documentCodeFilter = documentCodeFilter
+    public init(elements: [Element], expectedLineLengths: [Int]) {
         self.expectedLineLengths = expectedLineLengths
         self.elements = elements
     }
 
     public func isCompatibleMRZ(_ mrz: [Character]) -> Bool {
-        guard documentCodeFilter.isPrefixMatch(mrz) else { return false }
         let mrzLineLengths = mrz.split(separator: "\n").map(\.count)
         return mrzLineLengths == expectedLineLengths
     }

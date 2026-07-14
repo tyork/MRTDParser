@@ -34,7 +34,7 @@ public struct MRTDParser<Output: MRTDMRZConvertible>: Sendable {
     }
 
     private func getFormat(_ mrzCharacters: [Character]) throws -> MRTDFormatDefinition {
-        guard let format = formats.first(where: { $0.layout.isCompatibleMRZ(mrzCharacters) }) else {
+        guard let format = formats.first(where: { $0.isCompatibleMRZ(mrzCharacters) }) else {
             throw MRTDParserError.noMatchingMRTDFormat
         }
         return format
