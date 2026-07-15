@@ -1,3 +1,4 @@
+/// Calculate check digit values following the method described in ICAO 9303 pt 3, §4.9.
 public struct ICAOCheckDigitCalculator: Sendable {
 
     public init() {}

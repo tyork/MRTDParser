@@ -1,8 +1,11 @@
 extension Character {
 
     public enum MRZCharacterASCIIValues {
+        // The '<' character is used as filler in MRZs.
         public static let filler: UInt8 = 60
+        // The digits 0 to 9.
         public static let digitRange: ClosedRange<UInt8> = 48...57
+        // The uppercase ASCII letters A to Z.
         public static let letterRange: ClosedRange<UInt8> = 65...90
     }
 

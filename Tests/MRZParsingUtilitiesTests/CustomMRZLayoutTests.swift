@@ -1,12 +1,15 @@
 import MRZParsingUtilities
 import Testing
 
-/// Tests using specific national documents as examples. Add more examples here if they are found to cause parsing issues.
 @Suite
-struct SampleMRZTests {
+struct CustomMRZLayoutTests {
 
     @Test
     func frenchIdentityCardBefore2018() throws {
+
+        // The national ID card wasn't ICAO 9303 conforming
+        // before 2018, here's how you might go about parsing
+        // such a thing.
 
         enum FRIDCardElementLabel: MRZElementLabel {
             case documentCode
@@ -73,5 +76,8 @@ struct SampleMRZTests {
         let extractions = try layout.extract(mrz: input)
         let parsedDocument = try SampleDocument(extractions: extractions)
         #expect(parsedDocument == expectedDocument)
+
+        // If you want to enforce check digit validation then take a look at
+        // ICAOCheckDigitCalculator.
     }
 }

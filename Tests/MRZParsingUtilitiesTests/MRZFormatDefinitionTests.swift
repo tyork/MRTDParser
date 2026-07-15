@@ -2,7 +2,7 @@ import Foundation
 import MRZParsingUtilities
 import Testing
 
-private enum TestFieldName: MRZElementLabel {
+private enum TestLabel: MRZElementLabel {
     case documentCode
     case issuingCountry
     case lastName
@@ -27,8 +27,7 @@ struct MRZFormatDefinitionTests {
             8806923102858CORINNE<<<<<<<6512068F6
             """
 
-        // Joining all the extracted text together should produce the input mrz
-        let extractor = MRZLayout<TestFieldName>(
+        let layout = MRZLayout<TestLabel>(
             elementsByLine: [
                 [
                     .init(length: 2, label: .documentCode),
@@ -50,7 +49,7 @@ struct MRZFormatDefinitionTests {
                 ]
             ]
         )
-        let extractions = try extractor.extract(mrz: [Character](sampleMRZ))
+        let extractions = try layout.extract(mrz: [Character](sampleMRZ))
         #expect(try extractions.getExactlyOneOf(.documentCode) == [Character]("ID"))
         #expect(try extractions.getExactlyOneOf(.issuingCountry) == [Character]("FRA"))
         #expect(
@@ -67,7 +66,7 @@ struct MRZFormatDefinitionTests {
 
     @Test func lineCountDiffers() {
 
-        let extractor = MRZLayout<TestFieldName>(
+        let extractor = MRZLayout<TestLabel>(
             elementsByLine: [
                 [
                     .init(length: 3, label: .documentCode)
@@ -86,7 +85,7 @@ struct MRZFormatDefinitionTests {
 
         let mrz = "ABC"
 
-        let extractor = MRZLayout<TestFieldName>(
+        let extractor = MRZLayout<TestLabel>(
             elementsByLine: [
                 [
                     .init(length: 3, label: .issuingCountry),
