@@ -1,4 +1,4 @@
-// swift-tools-version: 6.3
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
@@ -9,22 +9,15 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "MRZParsingUtilities",
-            targets: ["MRZParsingUtilities"]
-        ),
-        .library(
             name: "MRTDParser",
             targets: ["MRTDParser"]
+        ),
+        .library(
+            name: "MRZParsingUtilities",
+            targets: ["MRZParsingUtilities"]
         )
     ],
     targets: [
-        .target(
-            name: "MRZParsingUtilities"
-        ),
-        .testTarget(
-            name: "MRZParsingUtilitiesTests",
-            dependencies: ["MRZParsingUtilities"]
-        ),
         .target(
             name: "MRTDParser",
             dependencies: ["MRZParsingUtilities"]
@@ -32,6 +25,13 @@ let package = Package(
         .testTarget(
             name: "MRTDParserTests",
             dependencies: ["MRTDParser", "MRZParsingUtilities"]
+        ),
+        .target(
+            name: "MRZParsingUtilities"
+        ),
+        .testTarget(
+            name: "MRZParsingUtilitiesTests",
+            dependencies: ["MRZParsingUtilities"]
         )
     ],
     swiftLanguageModes: [.v6]
