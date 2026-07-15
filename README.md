@@ -21,6 +21,7 @@ The library offers:
 * Reasonable speed, not awful
 * Prevents you having to read ICAO 9303 yourself, hopefully
 * It's very Sendable, if you enjoy concurrency
+* Supports iOS 16+, macOS 15+ (Sequoia up), Swift 6, Xcode 16.0+.
 
 ### What it doesn't do/have
 
