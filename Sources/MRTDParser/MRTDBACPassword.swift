@@ -1,7 +1,9 @@
 import MRZParsingUtilities
 
+/// An output type for use with MRTDParser that only bothers to compose the BAC password for accessing an NFC chip.
 public struct MRTDBACPassword: Sendable, MRTDMRZConvertible, Equatable, CustomStringConvertible {
 
+    /// The BAC password to access the chip.
     public let password: String
 
     public init(extractions: MRZExtractionCollection<MRTDElementLabel>) throws {

@@ -1,5 +1,7 @@
 import Foundation
 
+/// A six digit date where year month and day are guaranteed to be known, unlike MRZFlexibleDate.
+/// Usually safe to represent the expiry date of a travel document or visa with this type.
 public struct MRZStrictDate: Equatable, Sendable, CustomStringConvertible {
     public let year: Int
     public let month: Int
@@ -34,7 +36,8 @@ public struct MRZStrictDate: Equatable, Sendable, CustomStringConvertible {
     ///
     /// > This relies on **guessing the century** the document is from using
     /// > current year (from `referenceDate`) to convert the two-digit
-    /// > year into four digits.
+    /// > year into four digits. **Use cautiously**. If ICAO had meant us to
+    /// > know what year anything really was, they'd have used four digit years.
     public func asDate(_ referenceDate: Date = Date()) -> Date? {
 
         // The two digit year in ICAO specs is assumed to be gregorian.

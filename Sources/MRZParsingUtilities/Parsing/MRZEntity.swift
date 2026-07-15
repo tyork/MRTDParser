@@ -1,3 +1,10 @@
+/// Anything that's represented by an ISO 3166-1 style three letter code, such as countries,
+/// nationalities, and some international organisations.
+/// Typically this is of use when representing the document issuer and subject nationality
+/// for a travel document or visa.
+///
+/// > Note that there is one code supported here that's not three letters long, that being
+/// > Germany/D.
 public struct MRZEntity: Equatable, Sendable, CustomStringConvertible {
 
     public typealias Code = String
@@ -5,6 +12,7 @@ public struct MRZEntity: Equatable, Sendable, CustomStringConvertible {
     /// Valid country/organisation identifiers for travel document issuers and subject nationalities as listed in [ICAO 9303 part 3](https://www.icao.int/sites/default/files/publications/DocSeries/9303_p3_cons_en.pdf),
     /// a superset of [ISO 3166-1 Alpha-3](https://www.iso.org/iso-3166-country-codes.html).
     public static let allCodes: Set<Code> = [
+        // Active ISO 3166-1 codes
         "ABW", "AFG", "AGO", "AIA", "ALA", "ALB", "AND", "ARE", "ARG", "ARM",
         "ASM", "ATA", "ATF", "ATG", "AUS", "AUT", "AZE", "BDI", "BEL", "BEN",
         "BES", "BFA", "BGD", "BGR", "BHR", "BHS", "BIH", "BLM", "BLR", "BLZ",
@@ -30,21 +38,21 @@ public struct MRZEntity: Equatable, Sendable, CustomStringConvertible {
         "TKL", "TKM", "TLS", "TON", "TTO", "TUN", "TUR", "TUV", "TWN", "TZA",
         "UGA", "UKR", "UMI", "URY", "USA", "UZB", "VAT", "VCT", "VEN", "VGB",
         "VIR", "VNM", "VUT", "WLF", "WSM", "YEM", "ZAF", "ZMB", "ZWE",
-        // End of ISO 3166-1
+        // Legacy ISO-3166-1 country codes from older travel documents
         "ANT", "NTZ",
-        // End of ISO-3166-1 legacy codes that may show up on older travel documents
+        // Extended country codes defined in ICAO 9303
         "D", "GBD", "GBN", "GBO", "GBS", "GBP", "RKS",
-        // End of ICAO-9303 country code extensions
+        // ISO-3166/MA codes
         "EUE",
-        // End of ISO-3166/MA extension
+        // UN codes
         "UNO", "UNA", "UNK",
-        // End of UN extensions
+        // Other organisation codes defined in ICAO-9303
         "XBA", "XIM", "XCC", "XCE", "XCO", "XEC", "XPO", "XES", "XMP", "XOM",
         "XDC",
-        // End of orgs from ICAO-9303
+        // Codes for persons without established nationality defined in ICAO-9303
         "XXA", "XXB", "XXC", "XXX",
-        // End of codes for persons without defined nationality in ICAO-9303
-        "UTO"  // Specimen document
+        // Code for specimen document in ICAO 9303
+        "UTO"
     ]
 
     public let code: Code

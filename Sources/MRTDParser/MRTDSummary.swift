@@ -1,4 +1,3 @@
-import Foundation
 import MRZParsingUtilities
 
 /// A structured model of the information stored in the Machine Readable Zone of a passport or other travel

@@ -1,3 +1,7 @@
+
+/// A six digit date where some of the fields are permitted to be unknown (marked with filler characters).
+/// The primary use for this is in birth dates for MRTDs, as sometimes the subject's birth date is partially
+/// unknown.
 public struct MRZFlexibleDate: Equatable, Sendable, CustomStringConvertible {
     public let year: Int?
     public let month: Int?
