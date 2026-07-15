@@ -1,4 +1,4 @@
-import MRZParser
+import MRZParsingUtilities
 
 public struct MRTDFormatDefinition: Sendable, Equatable {
 

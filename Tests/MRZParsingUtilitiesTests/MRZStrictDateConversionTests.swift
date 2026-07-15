@@ -1,5 +1,5 @@
 import Foundation
-import MRZParser
+import MRZParsingUtilities
 import Testing
 
 @Suite

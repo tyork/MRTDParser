@@ -1,5 +1,5 @@
 import Foundation
-import MRZParser
+import MRZParsingUtilities
 
 /// A structured model of the information stored in the Machine Readable Zone of a passport or other travel
 /// document, made up of data about the document itself (expiry date, issuer, document number, etc) and

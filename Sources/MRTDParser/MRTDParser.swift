@@ -1,4 +1,4 @@
-import MRZParser
+import MRZParsingUtilities
 
 /// Parse a Machine Readable Zone (MRZ) on a passport, national ID card or
 /// other document conforming to [ICAO Doc Series 9303](https://www.icao.int/publications/doc-series/doc-9303)

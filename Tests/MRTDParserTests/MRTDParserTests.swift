@@ -1,5 +1,5 @@
 import MRTDParser
-import MRZParser
+import MRZParsingUtilities
 import Testing
 
 @Suite

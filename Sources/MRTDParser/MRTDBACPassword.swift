@@ -1,4 +1,4 @@
-import MRZParser
+import MRZParsingUtilities
 
 public struct MRTDBACPassword: Sendable, MRTDMRZConvertible, Equatable, CustomStringConvertible {
 

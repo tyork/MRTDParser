@@ -9,8 +9,8 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "MRZParser",
-            targets: ["MRZParser"]
+            name: "MRZParsingUtilities",
+            targets: ["MRZParsingUtilities"]
         ),
         .library(
             name: "MRTDParser",
@@ -19,19 +19,19 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "MRZParser"
+            name: "MRZParsingUtilities"
         ),
         .testTarget(
-            name: "MRZParserTests",
-            dependencies: ["MRZParser"]
+            name: "MRZParsingUtilitiesTests",
+            dependencies: ["MRZParsingUtilities"]
         ),
         .target(
             name: "MRTDParser",
-            dependencies: ["MRZParser"]
+            dependencies: ["MRZParsingUtilities"]
         ),
         .testTarget(
             name: "MRTDParserTests",
-            dependencies: ["MRTDParser", "MRZParser"]
+            dependencies: ["MRTDParser", "MRZParsingUtilities"]
         )
     ],
     swiftLanguageModes: [.v6]

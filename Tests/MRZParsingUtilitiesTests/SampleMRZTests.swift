@@ -1,4 +1,4 @@
-import MRZParser
+import MRZParsingUtilities
 import Testing
 
 /// Tests using specific national documents as examples. Add more examples here if they are found to cause parsing issues.
