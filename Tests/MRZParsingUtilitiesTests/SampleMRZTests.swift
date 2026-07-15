@@ -19,10 +19,6 @@ struct SampleMRZTests {
             case otherNames
             case dateOfBirth
             case gender
-
-            var id: Self {
-                self
-            }
         }
 
         struct SampleDocument: Equatable {

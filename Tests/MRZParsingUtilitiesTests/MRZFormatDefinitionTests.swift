@@ -2,7 +2,7 @@ import Foundation
 import MRZParsingUtilities
 import Testing
 
-private enum TestFieldName: Identifiable, Sendable {
+private enum TestFieldName: MRZElementLabel {
     case documentCode
     case issuingCountry
     case lastName
@@ -14,10 +14,6 @@ private enum TestFieldName: Identifiable, Sendable {
     case firstNames
     case dateOfBirth
     case gender
-
-    var id: Self {
-        self
-    }
 }
 
 @Suite

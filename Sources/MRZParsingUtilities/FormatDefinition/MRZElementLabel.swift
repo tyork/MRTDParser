@@ -1,1 +1,1 @@
-public typealias MRZElementLabel = Sendable & Hashable & Identifiable
+public typealias MRZElementLabel = Sendable & Hashable

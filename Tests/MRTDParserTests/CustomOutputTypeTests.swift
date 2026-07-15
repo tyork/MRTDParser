@@ -3,7 +3,7 @@ import Testing
 
 @Suite
 struct CustomOutputTypeTests {
-    
+
     @Test func testBAC() throws {
         let input = """
             I<SWE45123456<4196103213499<<<

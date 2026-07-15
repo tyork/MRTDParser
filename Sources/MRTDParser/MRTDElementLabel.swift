@@ -17,10 +17,6 @@ public enum MRTDElementLabel: MRZElementLabel {
     case compositeCheckDigit
     case optionalDataOrDocumentNumberExtension
 
-    public var id: Self {
-        return self
-    }
-
     public static let checkedElements: [MRTDElementLabel: MRTDElementLabel] = [
         .documentNumber: .documentNumberCheckDigit,
         .dateOfBirth: .dateOfBirthCheckDigit,
